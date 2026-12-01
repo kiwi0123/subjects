@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080b12">
+<title>KNOWLEDGE ATLAS — An interactive map of human knowledge</title>
+<style>
+:root{
+  --bg:#080b12;--panel:#101622;--panel2:#0c121d;--line:#202b3b;--muted:#8492a6;
+  --text:#e8eef7;--white:#f7faff;--accent:#7dd3fc;--radius:18px;
+  --abstract:#b69cff;--physical:#61c7f5;--life:#65d6a5;--tech:#f5c66b;
+  --society:#ff8da1;--creative:#f18bd1;--earth:#a9c77b;
+}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input{font:inherit}
+button{color:inherit;cursor:pointer}
+.app{height:100%;display:grid;grid-template-rows:68px 1fr;min-width:320px}
+.topbar{z-index:5;display:flex;align-items:center;gap:18px;padding:0 22px;border-bottom:1px solid #1b2533;background:rgba(8,11,18,.92);backdrop-filter:blur(18px)}
+.brand{display:flex;align-items:center;gap:12px;min-width:245px}
+.logo{width:34px;height:34px;border:1px solid #36536b;border-radius:11px;display:grid;place-items:center;background:linear-gradient(145deg,#172c3c,#101724);color:#8ce0ff;font-size:18px}
+.brand-name{font-size:13px;font-weight:800;letter-spacing:.16em;color:#f5f8fc}
+.brand-sub{font-size:10px;color:#77869b;margin-top:3px;letter-spacing:.08em}
+.top-meta{font:10px ui-monospace,monospace;color:#718096;letter-spacing:.1em;border-left:1px solid var(--line);padding-left:17px}
+.top-actions{margin-left:auto;display:flex;align-items:center;gap:8px}
+.search-wrap{position:relative}
+.search-wrap input{width:230px;padding:10px 34px 10px 36px;background:#0d1420;border:1px solid #263346;border-radius:11px;color:var(--text);outline:none;font-size:12px}
+.search-wrap input:focus{border-color:#5aa9ce;box-shadow:0 0 0 3px #4ba9d21a}
+.search-icon{position:absolute;left:12px;top:10px;color:#71839a;font-size:14px}
+.kbd{position:absolute;right:9px;top:9px;color:#64748b;font:10px ui-monospace,monospace;border:1px solid #2a3545;border-radius:4px;padding:2px 4px}
+.btn{border:1px solid #293648;background:#111a27;border-radius:10px;padding:9px 12px;font-size:11px;color:#b9c6d6;transition:.18s}
+.btn:hover,.btn.active{border-color:#4a8aaa;background:#142637;color:#e8f7ff}
+.main{min-height:0;display:grid;grid-template-columns:220px minmax(0,1fr) 310px}
+.sidebar{border-right:1px solid #1b2533;background:#0b1019;padding:18px 13px;overflow:auto}
+.side-label{font:9px ui-monospace,monospace;letter-spacing:.17em;color:#64748b;margin:4px 9px 12px}
+.nav-item{display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;padding:10px 11px;border-radius:10px;text-align:left;color:#9aa8bb;font-size:12px;margin:2px 0}
+.nav-item:hover,.nav-item.active{background:#172333;color:#edf6ff}
+.nav-dot{width:7px;height:7px;border-radius:50%;background:#60758d;box-shadow:0 0 10px currentColor}
+.nav-item.active .nav-dot{background:#7dd3fc;color:#7dd3fc}
+.side-divider{height:1px;background:#1b2634;margin:18px 7px}
+.filter{display:flex;align-items:center;gap:9px;width:100%;padding:8px 10px;border:0;background:transparent;color:#9aa8bb;font-size:11px;text-align:left;border-radius:9px}
+.filter:hover,.filter.active{background:#151f2c;color:#e7edf5}
+.filter .swatch{width:8px;height:8px;border-radius:3px}
+.filter .count{margin-left:auto;color:#65758a;font:10px ui-monospace,monospace}
+.side-foot{margin:25px 8px 8px;color:#566579;font-size:10px;line-height:1.6}
+.workspace{position:relative;min-width:0;min-height:0;overflow:hidden;background:
+ radial-gradient(ellipse at 48% 46%,#142233 0%,#0b111c 43%,#080b12 78%)}
+.workspace:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.22;background-image:radial-gradient(#58718d 0.7px,transparent .7px);background-size:25px 25px}
+.canvas-head{position:absolute;z-index:2;top:18px;left:20px;right:20px;display:flex;align-items:flex-start;justify-content:space-between;pointer-events:none}
+.view-title{font-size:12px;font-weight:700;letter-spacing:.08em;color:#d9e5f2}
+.view-desc{font-size:10px;color:#74849a;margin-top:5px}
+.canvas-tools{display:flex;gap:6px;pointer-events:auto}
+.icon-btn{width:32px;height:32px;border:1px solid #293749;background:#111a27dd;border-radius:9px;color:#9fb0c4;font-size:15px}
+.icon-btn:hover{color:white;border-color:#5484a3}
+#graph{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.legend{position:absolute;z-index:2;left:20px;bottom:18px;display:flex;gap:13px;flex-wrap:wrap;max-width:70%;pointer-events:none}
+.legend span{font-size:9px;color:#8b9bb0;display:flex;align-items:center;gap:6px}
+.legend i{width:6px;height:6px;border-radius:50%;display:inline-block}
+.hint{position:absolute;right:20px;bottom:18px;color:#627187;font:9px ui-monospace,monospace;pointer-events:none}
+.inspector{border-left:1px solid #1b2533;background:#0c121c;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+.inspector-top{padding:20px 19px 15px;border-bottom:1px solid #1b2634}
+.eyebrow{font:9px ui-monospace,monospace;letter-spacing:.17em;color:#71839a;text-transform:uppercase}
+.inspector-title{font-size:21px;line-height:1.15;font-weight:750;color:#f3f7fc;margin:12px 0 7px}
+.inspector-sub{font-size:11px;color:#8291a5;line-height:1.55}
+.pill{display:inline-flex;align-items:center;gap:6px;border:1px solid #314154;border-radius:30px;padding:5px 8px;color:#a9b8ca;font:9px ui-monospace,monospace;text-transform:uppercase;letter-spacing:.08em}
+.pill i{width:6px;height:6px;border-radius:50%}
+.inspector-body{padding:16px 19px 24px;overflow:auto}
+.section-title{font:9px ui-monospace,monospace;color:#71839a;letter-spacing:.16em;text-transform:uppercase;margin:19px 0 10px}
+.summary{font-size:12px;color:#c1ccda;line-height:1.75}
+.stat-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.stat{background:#111b29;border:1px solid #202e40;border-radius:11px;padding:10px}
+.stat strong{display:block;font:17px ui-monospace,monospace;color:#eaf5ff}
+.stat span{font-size:9px;color:#74869c;letter-spacing:.08em;text-transform:uppercase}
+.connection{display:flex;align-items:flex-start;gap:9px;padding:10px 0;border-bottom:1px solid #1a2532}
+.connection:last-child{border-bottom:0}
+.conn-mark{width:21px;height:21px;flex:0 0 21px;border-radius:7px;display:grid;place-items:center;background:#182536;color:#9bc8e3;font-size:11px}
+.conn-copy{min-width:0;flex:1}
+.conn-name{font-size:11px;color:#d9e4f0;font-weight:650;cursor:pointer}
+.conn-name:hover{color:#8edbff}
+.conn-reason{font-size:10px;color:#77879b;line-height:1.5;margin-top:3px}
+.empty{font-size:11px;color:#66768b;line-height:1.6;padding:10px 0}
+.tag-row{display:flex;gap:6px;flex-wrap:wrap}
+.tag{font-size:9px;padding:5px 8px;border-radius:7px;background:#151f2d;color:#9aabc0;border:1px solid #263448}
+.overview-card{padding:12px;border:1px solid #243246;background:#111b29;border-radius:12px;margin-top:12px}
+.overview-card strong{font-size:11px;color:#e6eef8}
+.overview-card p{font-size:10px;line-height:1.6;color:#8494a9;margin:6px 0 0}
+.statusbar{position:absolute;z-index:3;top:70px;left:20px;display:flex;gap:7px;pointer-events:none}
+.status-chip{background:#101a28d9;border:1px solid #243448;border-radius:7px;padding:6px 8px;font:9px ui-monospace,monospace;color:#91a4ba}
+.status-chip b{color:#d7e8f7;font-weight:500}
+.no-results{position:absolute;inset:0;display:none;place-items:center;text-align:center;color:#8a9ab0;font-size:12px;pointer-events:none}
+.mobile-inspector{display:none}
+@media(max-width:1050px){.main{grid-template-columns:185px minmax(0,1fr) 280px}.brand{min-width:210px}.top-meta{display:none}}
+@media(max-width:800px){
+ .app{grid-template-rows:60px 1fr}.topbar{padding:0 12px;gap:8px}.brand{min-width:0}.brand-sub,.top-meta{display:none}.brand-name{font-size:11px}.search-wrap input{width:min(36vw,190px)}.top-actions .btn{display:none}
+ .main{grid-template-columns:1fr;position:relative}.sidebar{display:none}.workspace{grid-column:1;grid-row:1}.inspector{position:absolute;z-index:4;right:8px;top:8px;bottom:8px;width:min(330px,calc(100% - 16px));border:1px solid #29384a;border-radius:16px;box-shadow:0 20px 60px #000b;transform:translateX(calc(100% + 15px));transition:transform .25s}.inspector.open{transform:translateX(0)}
+ .mobile-inspector{display:block;position:absolute;z-index:3;right:14px;top:17px}.canvas-head{top:18px}.legend{max-width:88%;bottom:14px;gap:8px}.legend span{font-size:8px}.hint{display:none}
+}
+@media(max-width:480px){.search-wrap input{width:42vw}.canvas-head{left:14px;right:14px}.view-desc{max-width:200px}.statusbar{left:14px;top:74px}.inspector-title{font-size:19px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="topbar">
+  <div class="brand"><div class="logo">✳</div><div><div class="brand-name">KNOWLEDGE ATLAS</div><div class="brand-sub">A TOPOLOGY OF HUMAN UNDERSTANDING</div></div></div>
+  <div class="top-meta">FIELD NOTES / 001</div>
+  <div class="top-actions">
+    <div class="search-wrap"><span class="search-icon">⌕</span><input id="search" placeholder="Find a discipline..." autocomplete="off"><span class="kbd">/</span></div>
+    <button class="btn active" id="graphMode">Network</button><button class="btn" id="hierarchyMode">Lineage</button>
+    <button class="btn" id="aboutBtn">About</button>
+  </div>
+</header>
+<main class="main">
+<aside class="sidebar">
+  <div class="side-label">EXPLORATION</div>
+  <button class="nav-item active" data-view="all"><span class="nav-dot"></span>All knowledge <span class="count" id="allCount" style="margin-left:auto"></span></button>
+  <button class="nav-item" data-view="hubs"><span class="nav-dot"></span>Knowledge hubs</button>
+  <button class="nav-item" data-view="bridges"><span class="nav-dot"></span>Interdisciplinary bridges</button>
+  <div class="side-divider"></div>
+  <div class="side-label">DOMAINS</div>
+  <div id="domainFilters"></div>
+  <div class="side-divider"></div>
+  <div class="side-label">RELATIONSHIPS</div>
+  <button class="filter active" data-rel="all">All relationships</button>
+  <button class="filter" data-rel="foundation"> <span style="color:#8dc9ee">↗</span> Foundation</button>
+  <button class="filter" data-rel="application"><span style="color:#e6c27b">→</span> Application</button>
+  <button class="filter" data-rel="synthesis"><span style="color:#d69be8">⇄</span> Synthesis</button>
+  <div class="side-foot">A discipline is rarely an island. Explore the ideas, methods and discoveries that connect fields of knowledge.</div>
+</aside>
+<section class="workspace" id="workspace">
+  <div class="canvas-head"><div><div class="view-title" id="viewTitle">THE KNOWLEDGE NETWORK</div><div class="view-desc" id="viewDesc">Select a node to inspect its intellectual neighbourhood.</div></div><div class="canvas-tools"><button class="icon-btn" id="zoomOut" title="Zoom out">−</button><button class="icon-btn" id="zoomIn" title="Zoom in">+</button><button class="icon-btn" id="fit" title="Fit network">⌗</button></div></div>
+  <div class="statusbar"><div class="status-chip"><b id="visibleNodes">0</b> NODES</div><div class="status-chip"><b id="visibleEdges">0</b> CONNECTIONS</div></div>
+  <canvas id="graph"></canvas><div class="no-results" id="noResults">No matching disciplines.<br>Try a different search.</div>
+  <div class="legend" id="legend"></div><div class="hint">DRAG TO PAN · SCROLL TO ZOOM · SELECT TO TRACE</div>
+  <button class="btn mobile-inspector" id="detailsBtn">Details ↗</button>
+</section>
+<aside class="inspector" id="inspector">
+  <div class="inspector-top"><div class="eyebrow" id="inspectEyebrow">ATLAS OVERVIEW</div><div class="inspector-title" id="inspectTitle">Knowledge is connected.</div><div class="inspector-sub" id="inspectSub">Explore the structures beneath the subjects we study.</div></div>
+  <div class="inspector-body" id="inspectBody"></div>
+</aside>
+</main>
+</div>
+<script>
+const domains={
+ abstract:{name:"Abstract & formal",color:"#b69cff"},
+ physical:{name:"Physical sciences",color:"#61c7f5"},
+ earth:{name:"Earth & space",color:"#a9c77b"},
+ life:{name:"Life & mind",color:"#65d6a5"},
+ technology:{name:"Technology",color:"#f5c66b"},
+ society:{name:"Society & people",color:"#ff8da1"},
+ creative:{name:"Arts & expression",color:"#f18bd1"}
+};
+const nodes=[
+["philosophy","Philosophy","abstract","Inquiry into existence, knowledge, values, reason and meaning. It has historically shaped many disciplines by asking what can be known and how we should reason."],
+["logic","Logic","abstract","The formal study of valid inference. Logic provides tools for mathematics, philosophy, computer science and rigorous argument."],
+["mathematics","Mathematics","abstract","The study of quantity, structure, space, change and patterns. Mathematics supplies formal languages and models used throughout science and engineering."],
+["statistics","Statistics","abstract","The study of data, uncertainty and inference. It helps distinguish patterns from noise and assess how strongly evidence supports a conclusion."],
+["probability","Probability theory","abstract","The mathematical study of uncertainty and random processes, foundational to statistics, information theory, physics and machine learning."],
+["linguistics","Linguistics","abstract","The scientific study of language: its sounds, structures, meanings, use, acquisition and historical change."],
+["physics","Physics","physical","The study of matter, energy, motion, forces and spacetime. It seeks compact principles that explain phenomena across scales."],
+["chemistry","Chemistry","physical","The study of substances, their structures, properties and transformations, especially how atoms and molecules interact."],
+["thermodynamics","Thermodynamics","physical","The study of heat, work, energy and entropy, connecting microscopic behaviour with large-scale physical systems."],
+["quantum","Quantum mechanics","physical","The framework describing matter and energy at atomic and subatomic scales, central to modern chemistry, materials science and electronics."],
+["relativity","Relativity","physical","Einstein's theories of space, time, gravity and motion, essential to cosmology, astrophysics and precision technologies."],
+["materials","Materials science","physical","An interdisciplinary field connecting structure, processing and properties to design materials for particular functions."],
+["astronomy","Astronomy","earth","The observation and study of celestial objects and phenomena, from planets and stars to galaxies."],
+["astrophysics","Astrophysics","earth","The application of physical principles to understand stars, galaxies, compact objects and the evolution of the universe."],
+["geology","Geology","earth","The study of Earth's materials, structure, history and processes, including rocks, tectonics and deep time."],
+["climate","Climate science","earth","The study of long-term patterns in the climate system, combining atmospheric physics, oceanography, chemistry and data analysis."],
+["biology","Biology","life","The study of living systems, from molecules and cells to organisms, populations and ecosystems."],
+["genetics","Genetics","life","The study of heredity, genes and variation, connecting molecular biology with evolution, medicine and agriculture."],
+["ecology","Ecology","life","The study of relationships between organisms and their environments, spanning populations, communities and ecosystems."],
+["neuroscience","Neuroscience","life","The study of the nervous system, linking cells, electrical signals, cognition, behaviour and mind."],
+["psychology","Psychology","life","The scientific study of behaviour and mental processes, drawing on experiments, biology, statistics and social context."],
+["medicine","Medicine","life","The applied science and practice of understanding health, preventing illness and caring for people, informed by many scientific fields."],
+["computer-science","Computer science","technology","The study of computation, algorithms, information and the design of computational systems."],
+["artificial-intelligence","Artificial intelligence","technology","The study and engineering of systems that perform tasks involving learning, inference, perception, language and planning."],
+["robotics","Robotics","technology","An interdisciplinary field combining computation, control, mechanics, electronics and perception to build embodied machines."],
+["engineering","Engineering","technology","The application of scientific and mathematical knowledge to design, build and improve systems under real-world constraints."],
+["information-theory","Information theory","technology","The mathematical study of information, compression and communication in the presence of noise."],
+["economics","Economics","society","The study of how people and institutions allocate scarce resources, make choices and coordinate production and exchange."],
+["political-science","Political science","society","The study of power, governance, institutions, political behaviour and public policy."],
+["sociology","Sociology","society","The study of social relationships, institutions, groups and the structures shaping collective life."],
+["history","History","society","The evidence-based study of the human past and how societies, ideas and institutions change over time."],
+["law","Law","society","The study and practice of rules and institutions that structure rights, responsibilities, dispute resolution and public authority."],
+["anthropology","Anthropology","society","The study of humans across cultures, societies, biology and history, often combining multiple methods and perspectives."],
+["architecture","Architecture","creative","The art and practice of designing spaces and buildings, balancing human needs, aesthetics, materials and structural constraints."],
+["music","Music","creative","The art and study of organized sound, drawing on acoustics, mathematics, culture, technology and perception."],
+["visual-arts","Visual arts","creative","Creative practices using visual forms, materials, images and spatial composition to communicate and explore ideas."],
+["design","Design","creative","The process and discipline of shaping products, services and experiences around human needs, constraints and meaning."]
+].map(([id,name,domain,summary])=>({id,name,domain,summary}));
+const E=(a,b,type,why)=>({a,b,type,why});
+const edges=[
+E("philosophy","logic","foundation","Questions about valid reasoning helped shape formal logic."),
+E("philosophy","mathematics","foundation","Foundational questions about proof, number and abstraction shaped mathematical philosophy."),
+E("philosophy","psychology","foundation","Questions about mind and behaviour helped motivate empirical psychology."),
+E("philosophy","political-science","foundation","Ideas about justice, authority and society shaped political thought."),
+E("philosophy","law","foundation","Ethics and jurisprudence inform ideas about rights, justice and legal legitimacy."),
+E("logic","mathematics","foundation","Formal proof and logical systems underpin mathematical reasoning."),
+E("logic","computer-science","foundation","Logic informs algorithms, programming languages, verification and computation."),
+E("mathematics","statistics","foundation","Probability, calculus and linear algebra provide statistical foundations."),
+E("mathematics","physics","foundation","Mathematical models express physical laws and predict measurable outcomes."),
+E("mathematics","engineering","application","Engineers use mathematical models to design and test systems."),
+E("mathematics","economics","application","Optimization, game theory and mathematical models are used in economics."),
+E("mathematics","music","synthesis","Rhythm, tuning and acoustics have important mathematical structures."),
+E("probability","statistics","foundation","Probability theory provides a formal basis for statistical inference."),
+E("probability","artificial-intelligence","application","Probabilistic models help systems reason under uncertainty."),
+E("statistics","psychology","application","Statistical methods help evaluate behavioural and cognitive research."),
+E("statistics","biology","application","Statistical analysis is central to experiments, genetics and population studies."),
+E("statistics","economics","application","Econometrics uses statistical methods to analyse economic evidence."),
+E("statistics","climate","application","Climate research uses statistical models to interpret observations and projections."),
+E("linguistics","psychology","synthesis","Psycholinguistics investigates how people learn, process and use language."),
+E("linguistics","artificial-intelligence","synthesis","Language technologies draw on linguistic structure and computational methods."),
+E("physics","chemistry","foundation","Quantum mechanics and electromagnetism explain atomic structure and chemical bonding."),
+E("physics","thermodynamics","foundation","Thermodynamics formalizes energy transfer, heat and entropy."),
+E("physics","quantum","foundation","Quantum mechanics is one of the central frameworks of modern physics."),
+E("physics","relativity","foundation","Relativity describes gravity, spacetime and motion at high speeds."),
+E("physics","astronomy","application","Physics helps explain the behaviour of planets, stars and radiation."),
+E("physics","materials","synthesis","Condensed-matter physics explains many electrical, magnetic and mechanical material properties."),
+E("physics","engineering","application","Mechanics, electromagnetism and thermodynamics guide engineering design."),
+E("physics","music","synthesis","Acoustics explains vibration, resonance, pitch and sound propagation."),
+E("quantum","chemistry","application","Quantum theory explains electron structure, bonding and molecular behaviour."),
+E("quantum","computer-science","synthesis","Quantum computing studies information processing using quantum systems."),
+E("relativity","astrophysics","application","Relativity is essential for understanding black holes, compact stars and cosmic structure."),
+E("thermodynamics","chemistry","foundation","Energy and entropy help explain reaction direction and equilibrium."),
+E("thermodynamics","climate","application","Energy flows drive atmospheric and oceanic climate processes."),
+E("chemistry","biology","foundation","Biochemical reactions and molecular structures are fundamental to living systems."),
+E("chemistry","materials","synthesis","Chemical composition and processing determine many material properties."),
+E("chemistry","medicine","application","Medicinal chemistry studies molecules that interact with biological systems."),
+E("chemistry","visual-arts","synthesis","Pigments, dyes, binders and conservation all involve chemistry."),
+E("astronomy","astrophysics","synthesis","Astrophysics uses physical theory to interpret astronomical observations."),
+E("astrophysics","relativity","application","Relativistic models explain strong gravity and large-scale cosmic phenomena."),
+E("astrophysics","geology","synthesis","Planetary science combines astronomical observations with geological evidence."),
+E("geology","climate","synthesis","Earth's rocks, oceans and landforms preserve evidence of past climate."),
+E("climate","ecology","synthesis","Climate shapes habitats, species ranges and ecosystem dynamics."),
+E("biology","genetics","foundation","Genetics explains inheritance and variation within living populations."),
+E("biology","ecology","foundation","Ecology studies organisms in relation to one another and their environments."),
+E("biology","neuroscience","foundation","Neuroscience draws on cellular and molecular biology to study nervous systems."),
+E("biology","medicine","application","Medical science uses biological knowledge to understand health and disease."),
+E("genetics","medicine","application","Genetic research informs diagnosis, risk assessment and some treatments."),
+E("genetics","evolution","foundation","Genetic variation is a key source of evolutionary change."),
+E("neuroscience","psychology","synthesis","Brain processes and psychological functions inform one another."),
+E("psychology","economics","synthesis","Behavioural economics studies how real human decisions relate to economic models."),
+E("psychology","anthropology","synthesis","Human behaviour is shaped by both individual processes and cultural context."),
+E("ecology","anthropology","synthesis","Human ecology studies interactions between people, societies and environments."),
+E("computer-science","artificial-intelligence","foundation","AI is a field within computer science focused on intelligent behaviour."),
+E("computer-science","information-theory","synthesis","Computing and information theory share formal models of information and communication."),
+E("computer-science","robotics","application","Robotics uses algorithms, software and computation to control machines."),
+E("computer-science","engineering","synthesis","Software and computational methods are embedded in modern engineered systems."),
+E("information-theory","artificial-intelligence","application","Information-theoretic ideas help analyse learning, representation and communication."),
+E("engineering","robotics","synthesis","Robots combine mechanical, electrical and software engineering."),
+E("engineering","architecture","synthesis","Building design relies on structural, material and environmental engineering."),
+E("materials","engineering","application","Materials are selected and engineered to meet performance requirements."),
+E("economics","political-science","synthesis","Public policy connects economic incentives with institutions and political choices."),
+E("economics","sociology","synthesis","Economic activity is embedded in social relationships and institutions."),
+E("political-science","law","synthesis","Legal systems and political institutions shape each other."),
+E("history","political-science","synthesis","Historical evidence helps explain the development of states and political systems."),
+E("history","anthropology","synthesis","Both fields investigate human societies, often through complementary evidence."),
+E("sociology","anthropology","synthesis","Both study social life, culture and human communities through different traditions."),
+E("law","history","synthesis","Legal institutions and norms change through historical processes."),
+E("architecture","design","synthesis","Architecture applies design thinking to buildings and inhabited spaces."),
+E("visual-arts","design","synthesis","Visual communication and creative methods are central to many design practices."),
+E("music","physics","application","Acoustic physics explains how instruments create and shape sound."),
+E("design","psychology","application","Human perception and behaviour inform usable, understandable design.")
+];
+// Add an explicitly marked emerging field without forcing a misleading single-parent lineage.
+nodes.push({id:"evolution",name:"Evolutionary biology",domain:"life",summary:"The study of how populations change across generations, integrating genetics, ecology, paleontology and evolutionary theory."});
+edges.push(E("biology","evolution","foundation","Evolutionary biology studies the processes that explain biological diversity and change."));
+edges.push(E("genetics","evolution","foundation","Inheritance and genetic variation provide mechanisms through which populations evolve."));
+const byId=Object.fromEntries(nodes.map(n=>[n.id,n]));
+const canvas=document.getElementById("graph"),ctx=canvas.getContext("2d"),workspace=document.getElementById("workspace");
+let W=0,H=0,dpr=1,scale=1,offset={x:0,y:0},selected=null,hovered=null,domainFilter="all",relFilter="all",view="all",mode="network",searchTerm="",dragNode=null,panning=false,last={x:0,y:0},moved=false;
+const positions={};
+function initialPositions(){
+ const cx=0,cy=0;
+ const groups=Object.keys(domains);
+ const centers={abstract:[-310,-180],physical:[40,-300],earth:[340,-150],life:[320,190],technology:[-20,300],society:[-350,190],creative:[-30,10]};
+ const idx={};
+ nodes.forEach(n=>{let k=idx[n.domain]||0;idx[n.domain]=k+1;let c=centers[n.domain],angle=k*2.399+({abstract:0,physical:.4,earth:1,life:2,technology:2.7,society:3.5,creative:4.2}[n.domain]);let r=50+Math.sqrt(k)*62;positions[n.id]={x:c[0]+Math.cos(angle)*r,y:c[1]+Math.sin(angle)*r,vx:0,vy:0};});
+ // Pin the main conceptual anchors loosely around the centre.
+ [["philosophy",-90,-70],["mathematics",-30,-160],["physics",100,-100],["biology",150,80],["computer-science",-80,120]].forEach(([id,x,y])=>{positions[id].x=x;positions[id].y=y;});
+}
+initialPositions();
+function resize(){const r=workspace.getBoundingClientRect();W=r.width;H=r.height;dpr=Math.min(devicePixelRatio||1,2);canvas.width=W*dpr;canvas.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);draw();}
+window.addEventListener("resize",resize);
+function visibleNode(n){
+ if(domainFilter!=="all"&&n.domain!==domainFilter)return false;
+ if(view==="hubs"&&degree(n.id)<4)return false;
+ if(view==="bridges"&&!isBridge(n.id))return false;
+ if(searchTerm&&!(`${n.name} ${n.summary}`.toLowerCase().includes(searchTerm)))return false;
+ return true;
+}
+function visibleEdge(e){return (relFilter==="all"||e.type===relFilter)&&visibleNode(byId[e.a])&&visibleNode(byId[e.b]);}
+function degree(id){return edges.filter(e=>e.a===id||e.b===id).length;}
+function isBridge(id){let ds=new Set(edges.filter(e=>e.a===id||e.b===id).map(e=>byId[e.a===id?e.b:e.a].domain));return ds.size>=3;}
+function color(n){return domains[n.domain].color;}
+function toScreen(p){return{x:W/2+offset.x+p.x*scale,y:H/2+offset.y+p.y*scale};}
+function toWorld(x,y){return{x:(x-W/2-offset.x)/scale,y:(y-H/2-offset.y)/scale};}
+function draw(){
+ if(!W||!H)return;ctx.clearRect(0,0,W,H);
+ const active=selected?new Set([selected,...edges.filter(e=>e.a===selected||e.b===selected).flatMap(e=>[e.a,e.b])]):null;
+ // Edges
+ for(const e of edges){if(!visibleEdge(e))continue;const a=toScreen(positions[e.a]),b=toScreen(positions[e.b]);let focused=!active||active.has(e.a)&&active.has(e.b);ctx.globalAlpha=focused?.48:.055;ctx.strokeStyle=e.type==="foundation"?"#79b9dc":e.type==="application"?"#d8b76e":"#c18bd5";ctx.lineWidth=(selected&&(e.a===selected||e.b===selected)?1.8:.8)*Math.min(scale,1.4);ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
+ if(selected&&(e.a===selected||e.b===selected)){let mx=(a.x+b.x)/2,my=(a.y+b.y)/2;ctx.globalAlpha=.95;ctx.fillStyle=ctx.strokeStyle;ctx.beginPath();ctx.arc(mx,my,2.1,0,Math.PI*2);ctx.fill();}
+ }
+ // Nodes
+ for(const n of nodes){if(!visibleNode(n))continue;const p=toScreen(positions[n.id]);const r=(selected===n.id?8:degree(n.id)>=7?6.5:5.2)*Math.min(1.25,Math.max(.7,scale));let focused=!active||active.has(n.id);ctx.globalAlpha=focused?1:.18;
+ ctx.shadowBlur=selected===n.id?22:degree(n.id)>=7?12:5;ctx.shadowColor=color(n);ctx.fillStyle=color(n);ctx.beginPath();ctx.arc(p.x,p.y,r,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
+ if(selected===n.id||hovered===n.id){ctx.strokeStyle="#f2f8ff";ctx.lineWidth=1.4;ctx.beginPath();ctx.arc(p.x,p.y,r+4,0,Math.PI*2);ctx.stroke();}
+ const showLabel=scale>.62||selected===n.id||hovered===n.id||degree(n.id)>=8;
+ if(showLabel){ctx.font=`${selected===n.id?"600 ":""}${Math.max(9,Math.min(12,10*scale))}px Inter,system-ui`;ctx.textAlign="center";ctx.textBaseline="top";ctx.fillStyle=selected===n.id?"#ffffff":"#aebdd0";ctx.fillText(n.name,p.x,p.y+r+5);}
+ }
+ ctx.globalAlpha=1;
+}
+function tick(){requestAnimationFrame(tick);if(mode!=="network"||dragNode||panning)return;let energy=0;
+ // Gentle local relaxation, capped to keep the graph responsive.
+ for(let i=0;i<nodes.length;i++){let a=nodes[i],pa=positions[a.id];let fx=0,fy=0;
+ for(let j=i+1;j<nodes.length;j++){let b=nodes[j],pb=positions[b.id],dx=pa.x-pb.x,dy=pa.y-pb.y,d2=dx*dx+dy*dy+80,force=1800/d2;fx+=dx/Math.sqrt(d2)*force;fy+=dy/Math.sqrt(d2)*force;pb.vx-=dx/Math.sqrt(d2)*force*.0007;pb.vy-=dy/Math.sqrt(d2)*force*.0007;}
+ for(const e of edges){if(e.a!==a.id&&e.b!==a.id)continue;let other=positions[e.a===a.id?e.b:e.a],dx=other.x-pa.x,dy=other.y-pa.y,d=Math.sqrt(dx*dx+dy*dy)||1;fx+=dx/d*(d-145)*.0018;fy+=dy/d*(d-145)*.0018;}
+ pa.vx=(pa.vx+fx*.0006)*.91;pa.vy=(pa.vy+fy*.0006)*.91;pa.x+=pa.vx;pa.y+=pa.vy;energy+=Math.abs(pa.vx)+Math.abs(pa.vy);
+ }
+ if(energy>.05)draw();
+}
+function fit(){let pts=nodes.filter(visibleNode).map(n=>positions[n.id]);if(!pts.length)return;let minX=Math.min(...pts.map(p=>p.x)),maxX=Math.max(...pts.map(p=>p.x)),minY=Math.min(...pts.map(p=>p.y)),maxY=Math.max(...pts.map(p=>p.y));let sx=(W-100)/(maxX-minX+100),sy=(H-150)/(maxY-minY+100);scale=Math.max(.35,Math.min(1.25,sx,sy));offset.x=-(minX+maxX)/2*scale;offset.y=-(minY+maxY)/2*scale+8;draw();}
+function select(id){selected=id;const n=byId[id];if(!n)return;document.getElementById("inspectEyebrow").textContent=domains[n.domain].name.toUpperCase();document.getElementById("inspectTitle").textContent=n.name;document.getElementById("inspectSub").textContent=`${degree(id)} documented connections · ${isBridge(id)?"Interdisciplinary bridge":"Knowledge domain member"}`;
+ const related=edges.filter(e=>e.a===id||e.b===id).map(e=>({edge:e,node:byId[e.a===id?e.b:e.a]}));
+ const incoming=related.filter(x=>x.edge.type==="foundation"),applied=related.filter(x=>x.edge.type==="application"),synthesis=related.filter(x=>x.edge.type==="synthesis");
+ const section=(title,arr,mark)=>`<div class="section-title">${title} · ${arr.length}</div>${arr.length?arr.map(({edge,node})=>`<div class="connection"><div class="conn-mark">${mark}</div><div class="conn-copy"><div class="conn-name" data-jump="${node.id}">${node.name}</div><div class="conn-reason">${edge.why}</div></div></div>`).join(""):'<div class="empty">No connections of this type in this atlas.</div>'}`;
+ document.getElementById("inspectBody").innerHTML=`<div class="pill"><i style="background:${color(n)}"></i>${domains[n.domain].name}</div><div class="section-title">FIELD OVERVIEW</div><div class="summary">${n.summary}</div><div class="stat-row"><div class="stat"><strong>${degree(id)}</strong><span>Connections</span></div><div class="stat"><strong>${new Set(related.map(x=>x.node.domain)).size}</strong><span>Domains reached</span></div></div>${section("Foundations",incoming,"↗")}${section("Applications",applied,"→")}${section("Synthesis",synthesis,"⇄")}<div class="section-title">EXPLORE</div><div class="tag-row"><span class="tag">${isBridge(id)?"Cross-domain bridge":"Connected discipline"}</span><span class="tag">${degree(id)>=7?"High connectivity":"Network node"}</span></div>`;
+ document.querySelectorAll("[data-jump]").forEach(el=>el.addEventListener("click",()=>select(el.dataset.jump)));
+ draw();
+}
+function overview(){
+ selected=null;document.getElementById("inspectEyebrow").textContent="ATLAS OVERVIEW";document.getElementById("inspectTitle").textContent="Knowledge is connected.";document.getElementById("inspectSub").textContent="A map of disciplines, methods and ideas that shape how we understand the world.";
+ document.getElementById("inspectBody").innerHTML=`<div class="summary">Human knowledge is not a neat stack of isolated subjects. It is a changing network. Fields split into specialties, borrow methods from one another and combine to create new ways of understanding.</div><div class="overview-card"><strong style="color:#8dc9ee">↗ Foundation</strong><p>One field supplies concepts, methods or principles that another field builds upon.</p></div><div class="overview-card"><strong style="color:#e6c27b">→ Application</strong><p>A field's knowledge or techniques are used to investigate or solve problems in another area.</p></div><div class="overview-card"><strong style="color:#d69be8">⇄ Synthesis</strong><p>Two or more disciplines interact to form a shared area of research or practice.</p></div><div class="section-title">ATLAS SNAPSHOT</div><div class="stat-row"><div class="stat"><strong>${nodes.length}</strong><span>Disciplines</span></div><div class="stat"><strong>${edges.length}</strong><span>Connections</span></div><div class="stat"><strong>${Object.keys(domains).length}</strong><span>Domains</span></div><div class="stat"><strong>${nodes.filter(n=>isBridge(n.id)).length}</strong><span>Bridge fields</span></div></div><div class="section-title">START EXPLORING</div><div class="tag-row">${["mathematics","physics","biology","computer-science","philosophy"].map(id=>`<span class="tag" style="cursor:pointer" data-jump="${id}">${byId[id].name}</span>`).join("")}</div><div class="empty" style="margin-top:16px">Tip: select a node to highlight its immediate connections. Select a connected field in the inspector to continue exploring.</div>`;
+ document.querySelectorAll("[data-jump]").forEach(el=>el.addEventListener("click",()=>select(el.dataset.jump)));draw();
+}
+function updateCounts(){let ns=nodes.filter(visibleNode),es=edges.filter(visibleEdge);document.getElementById("visibleNodes").textContent=ns.length;document.getElementById("visibleEdges").textContent=es.length;document.getElementById("noResults").style.display=ns.length?"none":"grid";document.getElementById("allCount").textContent=nodes.length;}
+function buildFilters(){
+ document.getElementById("domainFilters").innerHTML=Object.entries(domains).map(([id,d])=>`<button class="filter ${domainFilter===id?"active":""}" data-domain="${id}"><span class="swatch" style="background:${d.color}"></span>${d.name}<span class="count">${nodes.filter(n=>n.domain===id).length}</span></button>`).join("");
+ document.getElementById("legend").innerHTML=Object.entries(domains).map(([id,d])=>`<span><i style="background:${d.color}"></i>${d.name}</span>`).join("");
+ document.querySelectorAll("[data-domain]").forEach(el=>el.addEventListener("click",()=>{domainFilter=domainFilter===el.dataset.domain?"all":el.dataset.domain;document.querySelectorAll("[data-domain]").forEach(x=>x.classList.toggle("active",x.dataset.domain===domainFilter));updateCounts();fit();}));
+}
+document.querySelectorAll("[data-view]").forEach(el=>el.addEventListener("click",()=>{view=el.dataset.view;document.querySelectorAll("[data-view]").forEach(x=>x.classList.toggle("active",x===el));document.getElementById("viewTitle").textContent=view==="hubs"?"KNOWLEDGE HUBS":view==="bridges"?"INTERDISCIPLINARY BRIDGES":"THE KNOWLEDGE NETWORK";document.getElementById("viewDesc").textContent=view==="hubs"?"Fields with many direct connections across the atlas.":view==="bridges"?"Fields whose connections span at least three domains.":"Select a node to inspect its intellectual neighbourhood.";updateCounts();fit();}));
+document.querySelectorAll("[data-rel]").forEach(el=>el.addEventListener("click",()=>{relFilter=el.dataset.rel;document.querySelectorAll("[data-rel]").forEach(x=>x.classList.toggle("active",x===el));updateCounts();draw();}));
+document.getElementById("search").addEventListener("input",e=>{searchTerm=e.target.value.toLowerCase().trim();updateCounts();draw();});
+document.getElementById("search").addEventListener("keydown",e=>{if(e.key==="Enter"){let n=nodes.find(n=>n.name.toLowerCase().includes(searchTerm)||n.id.includes(searchTerm));if(n){domainFilter="all";view="all";buildFilters();select(n.id);let p=positions[n.id];offset.x=-p.x*scale;offset.y=-p.y*scale;draw();}}if(e.key==="Escape"){e.target.value="";searchTerm="";updateCounts();draw();}});
+document.addEventListener("keydown",e=>{if(e.key==="/"&&document.activeElement.tagName!=="INPUT"){e.preventDefault();document.getElementById("search").focus();}if(e.key==="Escape"){document.getElementById("inspector").classList.remove("open");}});
+document.getElementById("graphMode").onclick=()=>{mode="network";document.getElementById("graphMode").classList.add("active");document.getElementById("hierarchyMode").classList.remove("active");document.getElementById("viewTitle").textContent="THE KNOWLEDGE NETWORK";draw();};
+document.getElementById("hierarchyMode").onclick=()=>{mode="lineage";document.getElementById("hierarchyMode").classList.add("active");document.getElementById("graphMode").classList.remove("active");const ordered=[...nodes].sort((a,b)=>a.domain.localeCompare(b.domain)||a.name.localeCompare(b.name));let groups={};ordered.forEach(n=>(groups[n.domain]??=[]).push(n));let keys=Object.keys(groups);keys.forEach((d,i)=>groups[d].forEach((n,j)=>{positions[n.id].x=(i-(keys.length-1)/2)*250+(j%2)*35;positions[n.id].y=(j-Math.max(0,groups[d].length-1)/2)*55;}));document.getElementById("viewTitle").textContent="DOMAIN LINEAGE VIEW";document.getElementById("viewDesc").textContent="Disciplines arranged by broad knowledge domain; connections remain visible.";fit();draw();};
+document.getElementById("zoomIn").onclick=()=>{scale=Math.min(2.5,scale*1.18);draw();};document.getElementById("zoomOut").onclick=()=>{scale=Math.max(.25,scale/1.18);draw();};document.getElementById("fit").onclick=fit;
+document.getElementById("detailsBtn").onclick=()=>document.getElementById("inspector").classList.toggle("open");
+document.getElementById("aboutBtn").onclick=()=>{overview();document.getElementById("inspectEyebrow").textContent="ABOUT THIS ATLAS";document.getElementById("inspector").classList.add("open");};
+function pointerPos(e){let r=canvas.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top};}
+function hit(x,y){let best=null,bd=Infinity;for(const n of nodes){if(!visibleNode(n))continue;let p=toScreen(positions[n.id]),d=Math.hypot(p.x-x,p.y-y);if(d<Math.max(12,10*scale)&&d<bd){best=n.id;bd=d;}}return best;}
+canvas.addEventListener("pointerdown",e=>{canvas.setPointerCapture(e.pointerId);let p=pointerPos(e),id=hit(p.x,p.y);last=p;moved=false;if(id){dragNode=id;select(id);}else panning=true;});
+canvas.addEventListener("pointermove",e=>{let p=pointerPos(e);if(dragNode){let w=toWorld(p.x,p.y);positions[dragNode].x=w.x;positions[dragNode].y=w.y;positions[dragNode].vx=positions[dragNode].vy=0;moved=true;draw();}else if(panning){offset.x+=p.x-last.x;offset.y+=p.y-last.y;moved=true;draw();}else{let id=hit(p.x,p.y);if(id!==hovered){hovered=id;canvas.style.cursor=id?"pointer":"grab";draw();}}last=p;});
+canvas.addEventListener("pointerup",()=>{dragNode=null;panning=false;});
+canvas.addEventListener("wheel",e=>{e.preventDefault();let p=pointerPos(e),before=toWorld(p.x,p.y);scale=Math.max(.25,Math.min(2.5,scale*(e.deltaY<0?1.1:.9)));let after=toScreen(before);offset.x+=p.x-after.x;offset.y+=p.y-after.y;draw();},{passive:false});
+canvas.addEventListener("dblclick",e=>{let p=pointerPos(e),id=hit(p.x,p.y);if(id)select(id);else fit();});
+buildFilters();overview();resize();updateCounts();fit();tick();
+</script>
+</body>
+</html>
