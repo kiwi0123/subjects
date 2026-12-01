@@ -1,0 +1,1166 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Confluence Atlas</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Hanken+Grotesk:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Layout: a framed chart plate beside a three-tab panel (Browse / Inspect / Route); on phones the panel drops below as a drawer. */
+:root {
+  --bg: #e4e9e5;
+  --plate: #f3f5f1;
+  --panel: #f8f9f6;
+  --ink: #16222a;
+  --mute: #5b6a70;
+  --line: #c5cfca;
+  --grid: #dbe2de;
+  --lane: rgba(22, 34, 42, 0.045);
+  --formal: #7a52d1;
+  --physical: #2a63d4;
+  --life: #2a9d5b;
+  --tech: #bf7b04;
+  --social: #d9453b;
+  --culture: #c2409b;
+  --font-display: 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif;
+  --font-body: 'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0b1214;
+    --plate: #101a1d;
+    --panel: #131f23;
+    --ink: #e6eeec;
+    --mute: #8fa3a8;
+    --line: #27393e;
+    --grid: #1b2a2e;
+    --lane: rgba(230, 238, 236, 0.04);
+    --formal: #a58bff;
+    --physical: #7aa2ff;
+    --life: #4fd18a;
+    --tech: #f0b43c;
+    --social: #ff7a6e;
+    --culture: #f07bcf;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0b1214;
+  --plate: #101a1d;
+  --panel: #131f23;
+  --ink: #e6eeec;
+  --mute: #8fa3a8;
+  --line: #27393e;
+  --grid: #1b2a2e;
+  --lane: rgba(230, 238, 236, 0.04);
+  --formal: #a58bff;
+  --physical: #7aa2ff;
+  --life: #4fd18a;
+  --tech: #f0b43c;
+  --social: #ff7a6e;
+  --culture: #f07bcf;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { height: 100%; }
+body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--ink);
+  font: 14px/1.45 var(--font-body);
+  padding-block: 12px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+.app { display: flex; flex-direction: column; gap: 10px; height: 100%; min-height: 0; }
+
+/* header */
+.top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+.brand { min-width: 0; }
+h1 { margin: 0; font: 700 1.3rem/1.1 var(--font-display); letter-spacing: -0.01em; text-wrap: balance; }
+.brand p { margin: 3px 0 0; color: var(--mute); font-size: 0.82rem; }
+.tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.search input {
+  width: 11.5rem; height: 34px; padding: 0 10px;
+  border: 1px solid var(--line); border-radius: 8px; background: var(--panel);
+}
+.search input::placeholder { color: var(--mute); }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--panel); }
+.seg button, .btn {
+  height: 32px; padding: 0 12px; border: 0; background: transparent; font-weight: 500;
+}
+.btn { border: 1px solid var(--line); border-radius: 8px; height: 34px; background: var(--panel); }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--panel); }
+.btn:hover, .seg button:hover:not([aria-pressed="true"]) { background: var(--grid); }
+
+/* filters */
+.filters { display: flex; align-items: center; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: thin; }
+.chip {
+  flex: none; display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px;
+  border: 1px solid var(--line); border-radius: 999px; background: var(--panel); font-size: 12.5px; font-weight: 500;
+}
+.chip[aria-pressed="false"] { opacity: 0.5; border-style: dashed; }
+.chip .dot { width: 9px; height: 9px; border-radius: 50%; }
+.sep { flex: none; width: 1px; height: 18px; background: var(--line); margin: 0 4px; }
+.kg { flex: none; color: var(--ink); }
+
+/* stage */
+.stage { display: flex; gap: 10px; flex: 1; min-height: 0; }
+.plate {
+  position: relative; flex: 1; min-width: 0; min-height: 0;
+  border: 1px solid var(--line); border-radius: 10px; background: var(--plate); overflow: hidden;
+}
+canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; touch-action: none; }
+canvas:focus-visible { outline-offset: -4px; }
+.zoom { position: absolute; right: 10px; bottom: 10px; display: flex; flex-direction: column; gap: 6px; }
+.zoom button {
+  width: 34px; height: 34px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel);
+  font-size: 18px; line-height: 1;
+}
+.zoom button:hover { background: var(--grid); }
+.hint { position: absolute; left: 12px; top: 10px; color: var(--mute); font: 400 11.5px var(--font-mono); pointer-events: none; }
+.key {
+  position: absolute; left: 10px; bottom: 10px; display: flex; flex-wrap: wrap; gap: 4px 14px; max-width: calc(100% - 70px);
+  padding: 6px 10px; border-radius: 8px; background: color-mix(in srgb, var(--plate) 88%, transparent);
+  color: var(--mute); font: 400 11px var(--font-mono); pointer-events: none;
+}
+.key span { display: inline-flex; align-items: center; gap: 6px; }
+.key svg { color: var(--ink); }
+
+/* panel */
+.panel {
+  flex: none; width: 23rem; display: flex; flex-direction: column; min-height: 0;
+  border: 1px solid var(--line); border-radius: 10px; background: var(--panel); overflow: hidden;
+}
+.tabs { display: flex; border-bottom: 1px solid var(--line); flex: none; }
+.tabs button { flex: 1; height: 42px; border: 0; background: transparent; font-weight: 500; color: var(--mute); }
+.tabs button[aria-selected="true"] { color: var(--ink); font-weight: 600; box-shadow: inset 0 -2px 0 var(--ink); }
+.tabs .collapse { display: none; flex: none; padding: 0 14px; }
+.pane { flex: 1; min-height: 0; overflow-y: auto; padding: 14px; }
+.panel.collapsed .pane { display: none !important; }
+.pane h2 { margin: 2px 0 6px; font: 700 1.45rem/1.15 var(--font-display); letter-spacing: -0.01em; text-wrap: balance; }
+.pane h3 { margin: 18px 0 8px; font: 500 11px var(--font-mono); letter-spacing: 0.09em; text-transform: uppercase; color: var(--mute); }
+.pane h4 { margin: 10px 0 6px; font: 600 12.5px var(--font-body); color: var(--ink); }
+.pane p { margin: 0 0 10px; max-width: 65ch; }
+.lede { color: var(--ink); }
+.small { color: var(--mute); font-size: 12.5px; }
+.eyebrow { display: flex; align-items: center; gap: 7px; margin: 0 0 2px; color: var(--mute); font: 400 11.5px var(--font-mono); }
+.dot { display: inline-block; flex: none; width: 9px; height: 9px; border-radius: 50%; }
+.stats { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.stats div { flex: 1 1 5rem; border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; min-width: 0; }
+.stats b { display: block; font: 600 1.05rem/1.2 var(--font-display); }
+.stats span { color: var(--mute); font-size: 11.5px; }
+.acts { display: flex; flex-wrap: wrap; gap: 6px; }
+.acts button, .ex button {
+  height: 30px; padding: 0 11px; border: 1px solid var(--line); border-radius: 8px; background: transparent; font-size: 12.5px; font-weight: 500;
+}
+.acts button:hover, .ex button:hover { background: var(--grid); }
+.row {
+  display: block; width: 100%; margin: 0 0 6px; padding: 8px 10px; text-align: left;
+  border: 1px solid var(--line); border-radius: 8px; background: transparent;
+}
+.row:hover { background: var(--grid); }
+.r1 { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.r1 b { flex: 1; min-width: 0; font-weight: 600; }
+.r2 { display: block; margin-top: 3px; color: var(--mute); font-size: 12.5px; line-height: 1.4; }
+.rank { display: grid; grid-template-columns: 1fr; gap: 4px; margin: 0 0 4px; padding: 0; list-style: none; }
+.rank button {
+  display: flex; align-items: center; gap: 8px; width: 100%; padding: 5px 8px; border: 0; border-radius: 6px; background: transparent; text-align: left;
+}
+.rank button:hover { background: var(--grid); }
+.rank .n { margin-left: auto; font: 500 12px var(--font-mono); color: var(--mute); }
+.fieldgroup { margin-bottom: 10px; }
+.fieldgroup .lab { display: flex; align-items: center; gap: 7px; margin-bottom: 5px; font: 600 12.5px var(--font-body); }
+.fields { display: flex; flex-wrap: wrap; gap: 5px; }
+.fields button {
+  height: 27px; padding: 0 9px; border: 1px solid var(--line); border-radius: 6px; background: transparent; font-size: 12.5px;
+}
+.fields button:hover { background: var(--grid); }
+.tag { display: inline-block; padding: 1px 8px; border: 1px solid var(--line); border-radius: 999px; font: 500 11px var(--font-mono); color: var(--mute); }
+.routeform { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: end; }
+.routeform label { display: grid; gap: 3px; font: 500 11px var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--mute); }
+.routeform select { height: 34px; padding: 0 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--plate); text-transform: none; letter-spacing: 0; font: 500 13.5px var(--font-body); color: var(--ink); min-width: 0; }
+.routeform .pair { display: grid; gap: 8px; min-width: 0; }
+.routeform .swap { height: 34px; width: 34px; border: 1px solid var(--line); border-radius: 8px; background: transparent; font-size: 16px; }
+.routeform .swap:hover { background: var(--grid); }
+.ex { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 4px; }
+.steps { margin: 12px 0 0; padding: 0; list-style: none; }
+.steps li { position: relative; padding: 0 0 12px 34px; }
+.steps li::before { content: ""; position: absolute; left: 11px; top: 24px; bottom: 0; width: 1.5px; background: var(--line); }
+.steps li:last-child { padding-bottom: 0; }
+.steps li:last-child::before { display: none; }
+.steps .num {
+  position: absolute; left: 0; top: 0; width: 23px; height: 23px; border-radius: 50%; background: var(--ink); color: var(--panel);
+  display: grid; place-items: center; font: 600 11.5px var(--font-mono);
+}
+.steps .node { display: inline-flex; align-items: center; gap: 7px; padding: 0; border: 0; background: transparent; font-weight: 600; font-size: 14.5px; }
+.steps .node:hover { text-decoration: underline; }
+.steps .why { display: block; margin-top: 3px; color: var(--mute); font-size: 12.5px; }
+.steps .why .kg { vertical-align: middle; margin-right: 6px; }
+.summary { margin: 12px 0 0; padding: 9px 11px; border: 1px solid var(--line); border-radius: 8px; font-size: 13px; }
+
+@media (max-width: 860px) {
+  .stage { flex-direction: column; }
+  .panel { width: auto; flex: 0 0 46%; }
+  .panel.collapsed { flex: 0 0 auto; }
+  .tabs .collapse { display: block; }
+  .key { display: none; }
+  .brand p { display: none; }
+  .search input { width: 9.5rem; }
+  h1 { font-size: 1.15rem; }
+}
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+</style>
+
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <h1>Confluence Atlas</h1>
+      <p>Where fields split apart, and where they merge back together</p>
+    </div>
+    <div class="tools">
+      <label class="search"><input id="q" type="search" placeholder="Find a field" autocomplete="off" aria-label="Find a field"></label>
+      <div class="seg" role="group" aria-label="Layout">
+        <button id="lay-web" type="button" aria-pressed="true">Web</button>
+        <button id="lay-time" type="button" aria-pressed="false">Timeline</button>
+      </div>
+      <button id="fit" class="btn" type="button">Fit</button>
+    </div>
+  </header>
+
+  <div id="filters" class="filters" role="group" aria-label="Filter by domain and link type"></div>
+
+  <main class="stage">
+    <section class="plate">
+      <canvas id="cv" tabindex="0" role="img" aria-label="Network of 36 fields of knowledge. Use the Browse tab to explore the same fields as a list. Arrow keys step through fields."></canvas>
+      <div id="hint" class="hint">drag to pan · scroll to zoom · click a field</div>
+      <div class="key" aria-hidden="true">
+        <span><svg width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="3.4" fill="currentColor"/><circle cx="8" cy="8" r="6.4" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>merges 5+ fields</span>
+        <span><svg width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="3" fill="currentColor"/><path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.4 3.4l1.4 1.4M11.2 11.2l1.4 1.4M3.4 12.6l1.4-1.4M11.2 4.8l1.4-1.4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>branches into 7+</span>
+        <span id="modenote"></span>
+      </div>
+      <div class="zoom">
+        <button id="zin" type="button" aria-label="Zoom in">+</button>
+        <button id="zout" type="button" aria-label="Zoom out">&minus;</button>
+      </div>
+    </section>
+
+    <aside id="panel" class="panel">
+      <div class="tabs" role="tablist" aria-label="Panel">
+        <button id="tab-browse" type="button" role="tab" aria-selected="true" aria-controls="pane-browse">Browse</button>
+        <button id="tab-inspect" type="button" role="tab" aria-selected="false" aria-controls="pane-inspect">Inspect</button>
+        <button id="tab-route" type="button" role="tab" aria-selected="false" aria-controls="pane-route">Route</button>
+        <button id="collapse" class="collapse" type="button" aria-expanded="true">Hide</button>
+      </div>
+      <div id="pane-browse" class="pane" role="tabpanel" aria-labelledby="tab-browse"></div>
+      <div id="pane-inspect" class="pane" role="tabpanel" aria-labelledby="tab-inspect" hidden>
+        <p class="small">Select a field on the map or in Browse to see what it draws on and what it feeds.</p>
+      </div>
+      <div id="pane-route" class="pane" role="tabpanel" aria-labelledby="tab-route" hidden>
+        <p class="lede">Pick any two fields and trace the shortest chain of links between them.</p>
+        <div class="routeform">
+          <div class="pair">
+            <label>From<select id="rf"></select></label>
+            <label>To<select id="rt"></select></label>
+          </div>
+          <button id="rswap" class="swap" type="button" aria-label="Swap start and end" title="Swap">&#8645;</button>
+        </div>
+        <div id="exs" class="ex"></div>
+        <div id="rout"></div>
+      </div>
+    </aside>
+  </main>
+</div>
+
+<script>
+(() => {
+'use strict';
+
+//<data>
+const DOMS = ['formal', 'physical', 'tech', 'life', 'social', 'culture'];
+const DOM = {
+  formal:   { label: 'Formal',   ang: -90 },
+  physical: { label: 'Physical', ang: -30 },
+  tech:     { label: 'Technology', ang: 30 },
+  life:     { label: 'Life & mind', ang: 90 },
+  social:   { label: 'Society',  ang: 150 },
+  culture:  { label: 'Culture',  ang: 210 }
+};
+const KIND = {
+  o: { name: 'Origin the target branched out of the source', short: 'Origin', inv: 'Branched from', out: 'Branches into', dash: [] },
+  m: { name: 'The source lends methods or tools to the target', short: 'Method', inv: 'Borrows method from', out: 'Lends method to', dash: [6, 4] },
+  s: { name: 'The source supplies the physical or biological ground', short: 'Ground', inv: 'Stands on', out: 'Grounds', dash: [0.1, 5] }
+};
+
+// id, name, domain, year, when, summary
+const NODES = [
+['philosophy','Philosophy','formal',-600,'6th century BCE, Ionia and Athens','The first organised habit of asking why. Logic, mathematics, politics, psychology and physics all began as branches of it before they grew their own methods.'],
+['logic','Logic','formal',-350,'c. 350 BCE, Aristotle\'s Organon','Rules for valid inference. Formalised in the 1800s, it became the blueprint for proofs, programs and circuits.'],
+['math','Mathematics','formal',-300,'c. 300 BCE, Euclid\'s Elements','The study of structure and quantity, built on proof. It is the common language of physics, computing, economics and music theory.'],
+['game_theory','Game Theory','formal',1944,'1944, von Neumann and Morgenstern','The mathematics of strategic choice. The same equations describe contests between firms, states, genes and algorithms.'],
+['statistics','Statistics','formal',1900,'c. 1900, Pearson and then Fisher','The mathematics of drawing conclusions from noisy data. Every empirical field, from medicine to machine learning, leans on it.'],
+['info_theory','Information Theory','formal',1948,'1948, Shannon\'s A Mathematical Theory of Communication','Measures information in bits and sets the limits of compression and reliable transmission. Its entropy formula mirrors thermodynamics.'],
+['physics','Physics','physical',1687,'1687, Newton\'s Principia','The laws of matter, energy, space and time. Chemistry, astronomy, materials and electronics all stand on it.'],
+['astrophysics','Astrophysics','physical',1860,'c. 1860, spectroscopy of starlight','Physics applied to stars, galaxies and the universe itself, where experiments cannot be run and observation has to do the work.'],
+['chemistry','Chemistry','physical',1789,'1789, Lavoisier\'s Elementary Treatise','How atoms bond and rearrange. Quantum physics explains it; biology, medicine, materials and the painter\'s pigments depend on it.'],
+['materials','Materials Science','physical',1957,'late 1950s, first dedicated departments','Designs substances by tying atomic structure to properties. Silicon wafers, alloys, glass and concrete all come from here.'],
+['earth_science','Earth Science','physical',1830,'1830, Lyell\'s Principles of Geology','Rocks, oceans, atmosphere and the history of the planet, read with the tools of physics and chemistry.'],
+['climate','Climate Science','physical',1988,'1988, the IPCC is founded','Models how sunlight, oceans, air and living things regulate planetary temperature. It merges several older fields into one forecasting problem.'],
+['quantum','Quantum Information','physical',1994,'1994, Shor\'s factoring algorithm','Treats quantum states as information. It joins physics, computation and information theory to build qubits and quantum algorithms.'],
+['biology','Biology','life',1802,'1802, the word "biology" enters use','Living systems from molecules to ecosystems, unified by evolution after Darwin.'],
+['ecology','Ecology','life',1866,'1866, Haeckel names it','How organisms and their environments shape each other. It combines biology, earth science and statistics.'],
+['genomics','Genomics','life',1990,'1990, the Human Genome Project begins','Reads and compares whole genomes. Sequencing chemistry, computing power and statistics all had to arrive before it could exist.'],
+['neuroscience','Neuroscience','life',1962,'1962, MIT Neuroscience Research Program','How nervous systems produce perception, memory and action. Biology and electrochemistry on one side, computation on the other.'],
+['medicine','Medicine','life',-400,'c. 400 BCE, the Hippocratic tradition','Diagnosing and treating disease. It has absorbed biology, chemistry, statistics, engineering and genomics in turn.'],
+['psychology','Psychology','life',1879,'1879, Wundt\'s laboratory in Leipzig','The experimental study of mind and behaviour, split from philosophy and now tied closely to neuroscience.'],
+['cogsci','Cognitive Science','life',1956,'1956, the MIT symposium on information theory','Philosophy, psychology, linguistics, anthropology, neuroscience and AI studying the mind as an information processor.'],
+['cs','Computer Science','tech',1936,'1936, Turing\'s paper on computable numbers','What can be computed, and how fast. Logic and mathematics define it; transistor physics makes it run.'],
+['ai','Artificial Intelligence','tech',1956,'1956, the Dartmouth workshop','Machines that learn, reason and use language. Statistics, neuroscience, linguistics and philosophy each supplied a piece.'],
+['robotics','Robotics','tech',1961,'1961, the first industrial robot, Unimate','Machines that sense and act in the physical world, uniting mechanical engineering, control theory and AI.'],
+['engineering','Engineering','tech',1750,'1750s, the first self-described civil engineers','Turns physics, mathematics and materials into working structures and machines within real limits of cost and safety.'],
+['cybernetics','Cybernetics','tech',1948,'1948, Wiener\'s Cybernetics','Feedback and control in machines and animals. It fed ideas into AI, neuroscience and robotics before those fields separated.'],
+['politics','Politics','social',1880,'1880, the School of Political Science at Columbia','How power, institutions and collective decisions work. It split from moral philosophy; history and law keep pulling on it.'],
+['economics','Economics','social',1776,'1776, Adam Smith\'s Wealth of Nations','Scarcity, incentives and exchange. Moral philosophy by origin, now built on mathematics, statistics and psychology.'],
+['sociology','Sociology','social',1838,'1838, Comte coins the word','Groups, institutions and culture studied as systems. It draws on statistics, psychology, history and economics.'],
+['anthropology','Anthropology','social',1871,'1871, Tylor\'s Primitive Culture','Humans compared across cultures and across deep time, combining biology, language and social structure.'],
+['history','History','social',-440,'c. 440 BCE, Herodotus','Reconstructing the past from evidence. Climate, economics, politics and technology all appear as causes.'],
+['law','Law','social',-450,'c. 450 BCE, the Twelve Tables of Rome','Rules enforced by institutions. Ethics gives it aims, politics gives it authority, logic gives it structure.'],
+['linguistics','Linguistics','social',1916,'1916, Saussure\'s Course in General Linguistics','The structure, meaning and change of human language, bridging philosophy, anthropology and AI.'],
+['literature','Literature','culture',-2100,'c. 2100 BCE, Sumerian epic poetry','Language used as art. It records history, tests ideas from philosophy and psychology, and feeds on linguistics.'],
+['art','Art','culture',-40000,'40,000+ years ago, cave painting','Image-making and its meaning. Pigment chemistry, optics, psychology and history shape what artists can do and how it lands.'],
+['music','Music','culture',-40000,'c. 40,000 years ago, bone flutes','Organised sound. Acoustics, ratios, instrument materials and the psychology of hearing all meet here.'],
+['architecture','Architecture','culture',-9500,'c. 9500 BCE, Gobekli Tepe','Shaping space for people. Geometry, structural engineering, materials and art decide what can be built and why.']
+];
+
+// source, target, kind (o origin, m method, s ground), reason
+const EDGES = [
+['philosophy','logic','o','Rules of valid argument were first worked out as part of philosophy.'],
+['philosophy','math','o','Questions about proof, infinity and number gave early mathematics its method.'],
+['philosophy','physics','o','Physics began as natural philosophy until experiment became its own method.'],
+['philosophy','politics','o','Questions about justice and the ideal state became political theory.'],
+['philosophy','psychology','o','Debates about mind and perception moved into the laboratory in the 1800s.'],
+['philosophy','law','o','Theories of justice and rights give law its aims.'],
+['philosophy','economics','o','Adam Smith was a moral philosopher; economics grew out of that work.'],
+['philosophy','linguistics','o','Philosophy of language asked what meaning is before linguistics measured it.'],
+['philosophy','sociology','o','Social philosophy supplied the questions that sociology turned empirical.'],
+['logic','cs','o','Boolean algebra and computability theory are the blueprint of computing.'],
+['math','statistics','o','Probability theory gave statistics its formal base.'],
+['math','game_theory','o','Strategic choice was written as equations, starting from the minimax theorem.'],
+['physics','astrophysics','o','Laws tested in labs were applied to stars and galaxies.'],
+['biology','ecology','o','Interactions among organisms became a field of their own.'],
+['earth_science','climate','o','Climate split off as the study of the whole planetary system.'],
+['psychology','cogsci','o','The cognitive revolution reframed psychology as information processing.'],
+['cs','ai','o','AI began as a programme within computer science at Dartmouth in 1956.'],
+['engineering','robotics','o','Robotics grew from machine design and control engineering.'],
+['cybernetics','ai','o','Feedback and learning machines were early AI ideas.'],
+['engineering','cybernetics','o','Control engineering supplied the feedback loops Wiener generalised.'],
+['politics','law','o','Legislation turns political power into enforceable rules.'],
+['politics','economics','o','Economics began as political economy, the study of how states manage wealth.'],
+['math','physics','m','Calculus and geometry express physical law.'],
+['math','cs','m','Discrete mathematics and complexity theory measure what programs can do.'],
+['math','info_theory','m','Probability defines information and entropy.'],
+['math','economics','m','Optimisation and equilibrium models describe markets.'],
+['math','music','m','Ratios and Fourier series describe tuning and timbre.'],
+['math','architecture','m','Geometry and symmetry organise architectural form.'],
+['math','engineering','m','Calculus underlies every structural and circuit calculation.'],
+['math','quantum','m','Linear algebra is the language of quantum states.'],
+['math','cybernetics','m','Differential equations model feedback and stability.'],
+['game_theory','economics','m','Auctions, pricing and bargaining are modelled as games.'],
+['game_theory','politics','m','Elections and treaties are analysed as strategic interaction.'],
+['game_theory','biology','m','Evolutionary game theory explains cooperation and conflict in nature.'],
+['game_theory','ai','m','Multi-agent learning and self-play rely on game-theoretic ideas.'],
+['statistics','ai','m','Statistical learning and Bayesian inference drive machine learning.'],
+['statistics','economics','m','Econometrics tests economic models against data.'],
+['statistics','sociology','m','Surveys and demographic analysis reveal social patterns.'],
+['statistics','ecology','m','Population estimates and biodiversity surveys depend on sampling theory.'],
+['statistics','genomics','m','Genome studies need statistics to separate signal from noise.'],
+['statistics','psychology','m','Experiments are designed and judged with statistical tests.'],
+['statistics','medicine','m','Clinical trials rest on randomisation and hypothesis testing.'],
+['statistics','climate','m','Climate records and models need uncertainty estimates.'],
+['info_theory','cs','m','Compression and error-correcting codes underpin digital systems.'],
+['info_theory','quantum','m','Quantum states are measured and moved as information.'],
+['info_theory','cybernetics','m','Signal and noise frame feedback in machines and animals.'],
+['physics','info_theory','m','Thermodynamic entropy and Shannon entropy share a formula.'],
+['physics','earth_science','m','Fluid dynamics and radiation physics explain weather and tectonics.'],
+['physics','climate','m','Radiative transfer and ocean dynamics drive climate models.'],
+['physics','engineering','m','Mechanics, thermodynamics and electromagnetism set what machines can do.'],
+['physics','art','m','Optics and the physics of colour shape painting, photography and film.'],
+['physics','music','m','Acoustics and resonance govern how instruments sound.'],
+['chemistry','earth_science','m','Geochemistry explains rock cycles and the composition of oceans and air.'],
+['chemistry','climate','m','Atmospheric chemistry decides how greenhouse gases behave.'],
+['chemistry','medicine','m','Drug design is medicinal chemistry.'],
+['chemistry','genomics','m','Sequencing reads DNA through chemical reactions.'],
+['cs','genomics','m','Assembling and searching billions of DNA letters needs algorithms.'],
+['cs','quantum','m','Quantum algorithms were designed against classical complexity limits.'],
+['cs','robotics','m','Perception and planning software run the machine.'],
+['ai','robotics','m','Learned perception and planning let robots cope with messy settings.'],
+['ai','cogsci','m','Computational models test theories of thought.'],
+['neuroscience','ai','m','Neural networks borrowed their structure from brain research.'],
+['neuroscience','cogsci','m','Brain imaging and recordings constrain theories of cognition.'],
+['neuroscience','medicine','m','Neurology and psychiatry apply brain science to patients.'],
+['linguistics','ai','m','Syntax and semantics shaped language technology.'],
+['linguistics','cogsci','m','Language is the clearest window onto cognition.'],
+['linguistics','anthropology','m','Language documentation shows how cultures encode the world.'],
+['linguistics','literature','m','The structure and style of language are literature\'s raw material.'],
+['linguistics','sociology','m','Dialect and register mark class and identity.'],
+['philosophy','ai','m','Philosophy of mind and logic framed what machine intelligence could mean.'],
+['philosophy','cogsci','m','Philosophy of mind poses the questions cognitive science tests.'],
+['philosophy','art','m','Aesthetics asks what makes art meaningful.'],
+['logic','ai','m','Symbolic reasoning was the first approach to AI.'],
+['logic','law','m','Legal argument follows deductive structure.'],
+['psychology','economics','m','Behavioural economics adds measured biases to rational-choice models.'],
+['psychology','sociology','m','Social psychology links individual minds to group behaviour.'],
+['psychology','art','m','Perception research explains how images and form affect viewers.'],
+['psychology','music','m','Psychoacoustics explains pitch, rhythm and emotion in hearing.'],
+['psychology','literature','m','Characters, motives and reader response draw on psychology.'],
+['anthropology','cogsci','m','Cross-cultural studies test which mental traits are universal.'],
+['sociology','anthropology','m','Comparing societies is a shared method.'],
+['sociology','law','m','Social norms shape which laws pass and how they are applied.'],
+['history','sociology','m','Historical comparison gives sociology its long view.'],
+['history','anthropology','m','Archives and archaeology extend ethnography through time.'],
+['history','art','m','Movements and patronage are products of their time.'],
+['history','literature','m','Literature records and reinterprets the events of its day.'],
+['economics','sociology','m','Markets and inequality shape social class.'],
+['economics','history','m','Trade, industrialisation and resource shifts drive historical change.'],
+['politics','history','m','Wars, revolutions and statecraft form the spine of historical narrative.'],
+['engineering','medicine','m','Imaging, implants and surgical robots come from biomedical engineering.'],
+['engineering','architecture','m','Structural analysis keeps ambitious buildings standing.'],
+['cybernetics','neuroscience','m','Feedback models were among the first formal models of nervous systems.'],
+['cybernetics','cogsci','m','Cybernetics gave early cognitive science its language of information and control.'],
+['cybernetics','robotics','m','Closed-loop control is how robots stay on course.'],
+['biology','cybernetics','m','Homeostasis and reflexes were the model for feedback control.'],
+['art','architecture','m','Ornament, proportion and spatial storytelling turn buildings into art.'],
+['physics','chemistry','s','Quantum mechanics and electromagnetism explain atomic bonding.'],
+['physics','materials','s','Solid-state physics governs crystals, conductivity and magnetism.'],
+['physics','cs','s','Transistor physics makes computation physically possible.'],
+['physics','quantum','s','Quantum mechanics supplies the states and operations.'],
+['chemistry','biology','s','Biochemistry runs every cell.'],
+['chemistry','materials','s','Synthesis builds polymers, alloys and ceramics.'],
+['chemistry','art','s','Pigments, binders, glazes and patinas are chemistry.'],
+['chemistry','neuroscience','s','Neurotransmitters and ion channels carry signals between neurons.'],
+['materials','cs','s','Silicon wafers and dielectrics make processors.'],
+['materials','engineering','s','Steels, composites and ceramics set the limits of design.'],
+['materials','architecture','s','Concrete, steel and glass determine what can be built.'],
+['materials','quantum','s','Superconductors and ion traps host qubits.'],
+['materials','music','s','Wood, brass and strings fix an instrument\'s sound.'],
+['astrophysics','earth_science','s','Planet formation and solar radiation set the stage for Earth\'s systems.'],
+['earth_science','ecology','s','Climate, soil and water form the stage for ecosystems.'],
+['earth_science','history','s','Geography and climate shaped where civilisations rose and fell.'],
+['ecology','climate','s','Forests and oceans store and exchange carbon.'],
+['biology','neuroscience','s','Cell biology and genetics explain how neurons work.'],
+['biology','medicine','s','Physiology and immunology ground clinical care.'],
+['biology','genomics','s','DNA and heredity are the subject matter.'],
+['biology','anthropology','s','Human evolution and variation supply the biological side.'],
+['neuroscience','psychology','s','Neural circuits ground perception, emotion and behaviour.'],
+['genomics','medicine','s','Genetic testing guides diagnosis and therapy.']
+];
+
+let seed = 11;
+const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+const byId = {};
+const nodes = NODES.map(([id, name, d, y, when, sum], i) => {
+  const n = { i, id, name, d, yr: y, when, sum, x: 0, y: 0, vx: 0, vy: 0, fx: null, fy: null, inE: [], outE: [], match: true };
+  byId[id] = n;
+  return n;
+});
+const edges = EDGES.map(([s, t, k, why], i) => {
+  const e = { i, s: byId[s], t: byId[t], k, why, pt: [rnd(), rnd()] };
+  e.s.outE.push(e);
+  e.t.inE.push(e);
+  return e;
+});
+nodes.forEach(n => {
+  n.deg = n.inE.length + n.outE.length;
+  n.r = 5.5 + Math.sqrt(n.deg) * 2.4;
+  n.merge = n.inE.length >= 5;
+  n.fan = n.outE.length >= 7;
+});
+
+// time axis: piecewise, compressed before 1800
+const TB = [[-40000, 0], [-9500, 0.05], [-700, 0.12], [-300, 0.26], [1500, 0.38], [1800, 0.56], [1900, 0.73], [2026, 1]];
+function tpos(y) {
+  for (let i = 1; i < TB.length; i++) {
+    if (y <= TB[i][0]) {
+      const a = TB[i - 1], b = TB[i];
+      return a[1] + (y - a[0]) / (b[0] - a[0]) * (b[1] - a[1]);
+    }
+  }
+  return 1;
+}
+const TW = 1500, LANE = 130;
+const laneOf = d => DOMS.indexOf(d);
+const timeX = n => (tpos(n.yr) - 0.5) * TW;
+const laneY = n => (laneOf(n.d) - 2.5) * LANE;
+
+const ANCH = {};
+DOMS.forEach(d => {
+  const a = DOM[d].ang * Math.PI / 180;
+  ANCH[d] = { x: Math.cos(a) * 430, y: Math.sin(a) * 300 };
+});
+nodes.forEach(n => {
+  n.x = ANCH[n.d].x + (rnd() - 0.5) * 140;
+  n.y = ANCH[n.d].y + (rnd() - 0.5) * 140;
+});
+//</data>
+
+//<sim>
+let mode = 'web';
+let alpha = 1;
+function tick() {
+  const web = mode === 'web';
+  const N = nodes.length;
+  for (let i = 0; i < N; i++) {
+    const p = nodes[i];
+    for (let j = i + 1; j < N; j++) {
+      const q = nodes[j];
+      let dx = q.x - p.x, dy = q.y - p.y, d2 = dx * dx + dy * dy;
+      if (d2 < 1) { dx = rnd() - 0.5; dy = rnd() - 0.5; d2 = dx * dx + dy * dy + 0.01; }
+      const d = Math.sqrt(d2), min = p.r + q.r + (web ? 30 : 10);
+      let f = web ? 4200 / (d2 + 80) : 0;
+      if (d < min) f += (min - d) * 0.09;
+      if (!f) continue;
+      const fx = dx / d * f, fy = dy / d * f;
+      p.vx -= fx; p.vy -= fy; q.vx += fx; q.vy += fy;
+    }
+  }
+  if (web) {
+    for (const e of edges) {
+      const p = e.s, q = e.t;
+      const dx = q.x - p.x, dy = q.y - p.y, d = Math.hypot(dx, dy) || 1;
+      const f = (d - (105 + p.r + q.r)) * 0.0045;
+      p.vx += dx / d * f; p.vy += dy / d * f; q.vx -= dx / d * f; q.vy -= dy / d * f;
+    }
+    for (const n of nodes) {
+      const A = ANCH[n.d];
+      n.vx += (A.x - n.x) * 0.011 - n.x * 0.0015;
+      n.vy += (A.y - n.y) * 0.011 - n.y * 0.0015;
+    }
+  } else {
+    for (const n of nodes) {
+      n.vx += (timeX(n) - n.x) * 0.07;
+      n.vy += (laneY(n) - n.y) * 0.04;
+    }
+  }
+  const step = 0.35 + 0.65 * alpha;
+  for (const n of nodes) {
+    if (n.fx != null) { n.x = n.fx; n.y = n.fy; n.vx = n.vy = 0; continue; }
+    n.vx *= 0.8; n.vy *= 0.8;
+    const s = Math.hypot(n.vx, n.vy);
+    if (s > 16) { n.vx *= 16 / s; n.vy *= 16 / s; }
+    n.x += n.vx * step; n.y += n.vy * step;
+  }
+}
+
+function findRoute(a, b) {
+  if (a === b) return null;
+  const bfs = directedOnly => {
+    const prev = new Map([[a.id, null]]);
+    const queue = [a];
+    while (queue.length) {
+      const n = queue.shift();
+      if (n === b) break;
+      const adj = n.outE.map(e => ({ e, to: e.t, rev: false }));
+      if (!directedOnly) n.inE.forEach(e => adj.push({ e, to: e.s, rev: true }));
+      for (const s of adj) {
+        if (!prev.has(s.to.id)) { prev.set(s.to.id, { from: n, e: s.e, rev: s.rev }); queue.push(s.to); }
+      }
+    }
+    if (!prev.has(b.id)) return null;
+    const steps = [];
+    let c = b;
+    while (prev.get(c.id)) {
+      const p = prev.get(c.id);
+      steps.unshift({ from: p.from, to: c, e: p.e, rev: p.rev });
+      c = p.from;
+    }
+    return steps;
+  };
+  let s = bfs(true);
+  if (s) return { steps: s, directed: true };
+  s = bfs(false);
+  return s ? { steps: s, directed: false } : null;
+}
+//</sim>
+
+// ---------------------------------------------------------------- UI state
+const $ = s => document.querySelector(s);
+const cv = $('#cv'), ctx = cv.getContext('2d');
+const TAU = Math.PI * 2;
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+let W = 300, H = 300, dpr = 1, P = {}, needDraw = true, inited = false;
+const cam = { x: 0, y: 0, k: 0.6 }, tgt = { x: 0, y: 0, k: 0.6 };
+const st = {
+  sel: null, hover: null, q: '', route: null,
+  domOn: Object.fromEntries(DOMS.map(d => [d, true])),
+  kindOn: { o: true, m: true, s: true }
+};
+let routeNodeSet = new Set(), routeEdgeSet = new Set();
+
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const kg = k => `<svg class="kg" viewBox="0 0 30 6" width="30" height="6" aria-hidden="true"><line x1="2" y1="3" x2="28" y2="3" stroke="currentColor" stroke-width="2" stroke-linecap="${k === 's' ? 'round' : 'butt'}" stroke-dasharray="${k === 'o' ? 'none' : k === 'm' ? '6 4' : '0.1 5'}"/></svg>`;
+const dotHtml = d => `<i class="dot" style="background:var(--${d})"></i>`;
+
+function readTheme() {
+  const cs = getComputedStyle(document.documentElement);
+  const g = v => cs.getPropertyValue(v).trim();
+  P = { plate: g('--plate'), ink: g('--ink'), mute: g('--mute'), grid: g('--grid'), lane: g('--lane'), dom: {} };
+  DOMS.forEach(d => { P.dom[d] = g('--' + d); });
+  needDraw = true;
+}
+
+// ---------------------------------------------------------------- camera
+function bounds() {
+  if (mode === 'time') {
+    return { x0: -TW / 2 - 70, x1: TW / 2 + 130, y0: -3 * LANE - 20, y1: 3 * LANE + 40 };
+  }
+  let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+  nodes.forEach(n => { x0 = Math.min(x0, n.x - 50); x1 = Math.max(x1, n.x + 120); y0 = Math.min(y0, n.y - 50); y1 = Math.max(y1, n.y + 50); });
+  return { x0, x1, y0, y1 };
+}
+function fit(immediate) {
+  const b = bounds();
+  const k = Math.min(W / (b.x1 - b.x0), H / (b.y1 - b.y0)) * 0.95;
+  tgt.k = Math.max(0.2, Math.min(2.2, k));
+  tgt.x = (b.x0 + b.x1) / 2;
+  tgt.y = (b.y0 + b.y1) / 2;
+  if (immediate) { cam.x = tgt.x; cam.y = tgt.y; cam.k = tgt.k; }
+  needDraw = true;
+}
+function zoomAt(sx, sy, f, instant) {
+  const wx = cam.x + (sx - W / 2) / cam.k, wy = cam.y + (sy - H / 2) / cam.k;
+  const k = Math.max(0.2, Math.min(3, cam.k * f));
+  cam.x = wx - (sx - W / 2) / k; cam.y = wy - (sy - H / 2) / k; cam.k = k;
+  tgt.x = cam.x; tgt.y = cam.y; tgt.k = k;
+  needDraw = true;
+}
+
+// ---------------------------------------------------------------- drawing
+function focusInfo() {
+  const n = st.route ? null : (st.hover || st.sel);
+  if (!n) return null;
+  const nb = new Set([n.id]);
+  n.inE.forEach(e => { if (st.kindOn[e.k]) nb.add(e.s.id); });
+  n.outE.forEach(e => { if (st.kindOn[e.k]) nb.add(e.t.id); });
+  return { n, nb };
+}
+function isDim(n, f) {
+  if (!st.domOn[n.d]) return true;
+  if (st.route) return !routeNodeSet.has(n.id);
+  if (f) return !f.nb.has(n.id);
+  if (st.q) return !n.match;
+  return false;
+}
+function edgeState(e, f) {
+  if (!st.kindOn[e.k]) return 'hide';
+  if (st.route) return routeEdgeSet.has(e.i) ? 'route' : 'dim';
+  if (f) return e.t === f.n ? 'in' : e.s === f.n ? 'out' : 'dim';
+  if (!st.domOn[e.s.d] || !st.domOn[e.t.d]) return 'dim';
+  if (st.q) return (e.s.match || e.t.match) ? 'base' : 'dim';
+  return 'base';
+}
+function fmtYear(y) {
+  if (y < 0) return Math.abs(y).toLocaleString('en-US') + ' BCE';
+  return y === 1 ? '1 CE' : String(y);
+}
+
+function drawBackdrop(f) {
+  if (mode === 'time') {
+    DOMS.forEach((d, i) => {
+      const top = (( i - 2.5) * LANE - LANE / 2 - cam.y) * cam.k + H / 2;
+      const hh = LANE * cam.k;
+      if (i % 2 === 0) { ctx.fillStyle = P.lane; ctx.fillRect(0, top, W, hh); }
+      ctx.fillStyle = P.dom[d];
+      ctx.globalAlpha = st.domOn[d] ? 1 : 0.35;
+      ctx.font = '500 10.5px "IBM Plex Mono", monospace';
+      ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+      ctx.fillText(DOM[d].label.toUpperCase(), 12, top + 8);
+      ctx.globalAlpha = 1;
+    });
+    const yTop = ((-3 * LANE - cam.y) * cam.k) + H / 2, yBot = ((3 * LANE - cam.y) * cam.k) + H / 2;
+    ctx.strokeStyle = P.grid; ctx.lineWidth = 1; ctx.fillStyle = P.mute;
+    ctx.font = '400 10.5px "IBM Plex Mono", monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+    [-40000, -10000, -1000, 1, 1000, 1500, 1800, 1900, 2000].forEach(y => {
+      const x = ((tpos(y) - 0.5) * TW - cam.x) * cam.k + W / 2;
+      if (x < 4 || x > W - 4) return;
+      ctx.beginPath(); ctx.moveTo(x, yTop); ctx.lineTo(x, yBot); ctx.stroke();
+      ctx.fillText(fmtYear(y), Math.min(W - 26, Math.max(26, x)), Math.min(H - 6, yBot + 16));
+    });
+  } else {
+    DOMS.forEach(d => {
+      const list = nodes.filter(n => n.d === d);
+      let cx = 0, cy = 0;
+      list.forEach(n => { cx += n.sx; cy += n.sy; });
+      cx /= list.length; cy /= list.length;
+      let rad = 0;
+      list.forEach(n => { rad = Math.max(rad, Math.hypot(n.sx - cx, n.sy - cy)); });
+      rad += 70 * Math.pow(cam.k, 0.6);
+      ctx.save();
+      ctx.globalAlpha = st.domOn[d] ? 0.1 : 0.03;
+      ctx.fillStyle = P.dom[d];
+      ctx.beginPath(); ctx.arc(cx, cy, rad, 0, TAU); ctx.fill();
+      ctx.restore();
+      ctx.save();
+      ctx.globalAlpha = st.domOn[d] ? (f ? 0.5 : 0.95) : 0.3;
+      ctx.fillStyle = P.dom[d];
+      ctx.font = '500 10.5px "IBM Plex Mono", monospace';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      const topY = Math.min(...list.map(n => n.sy)) - 26 * Math.pow(cam.k, 0.6);
+      ctx.fillText(DOM[d].label.toUpperCase(), cx, topY);
+      ctx.restore();
+    });
+  }
+}
+
+function curve(e) {
+  const p = e.s, q = e.t;
+  const dx = q.sx - p.sx, dy = q.sy - p.sy, d = Math.hypot(dx, dy) || 1;
+  const off = Math.min(34, d * 0.12) * (e.s.i < e.t.i ? 1 : -1);
+  return { cx: (p.sx + q.sx) / 2 - dy / d * off, cy: (p.sy + q.sy) / 2 + dx / d * off };
+}
+function arrow(x, y, ang, color) {
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.moveTo(x, y);
+  ctx.lineTo(x - 9 * Math.cos(ang - 0.4), y - 9 * Math.sin(ang - 0.4));
+  ctx.lineTo(x - 9 * Math.cos(ang + 0.4), y - 9 * Math.sin(ang + 0.4));
+  ctx.closePath(); ctx.fill();
+}
+
+function drawEdges(f) {
+  const flow = !reduceMotion;
+  for (const e of edges) {
+    const s = edgeState(e, f);
+    if (s === 'hide') continue;
+    const c = curve(e);
+    let color = P.ink, a = 0.2, w = 1;
+    if (s === 'dim') { a = 0.045; }
+    else if (s === 'in') { color = P.dom[e.s.d]; a = 0.95; w = 2.2; }
+    else if (s === 'out') { color = P.dom[e.t.d]; a = 0.95; w = 2.2; }
+    else if (s === 'route') { color = P.ink; a = 1; w = 3.2; }
+    ctx.globalAlpha = a; ctx.strokeStyle = color; ctx.lineWidth = e.k === 's' ? Math.max(w, 1.4) : w;
+    ctx.lineCap = e.k === 's' ? 'round' : 'butt';
+    ctx.setLineDash(KIND[e.k].dash);
+    ctx.beginPath(); ctx.moveTo(e.s.sx, e.s.sy); ctx.quadraticCurveTo(c.cx, c.cy, e.t.sx, e.t.sy); ctx.stroke();
+    ctx.setLineDash([]);
+    if (s === 'in' || s === 'out' || s === 'route') {
+      const ang = Math.atan2(e.t.sy - c.cy, e.t.sx - c.cx), r = e.t.sr + (e.t.merge ? 8 : 4);
+      ctx.globalAlpha = 1;
+      arrow(e.t.sx - Math.cos(ang) * r, e.t.sy - Math.sin(ang) * r, ang, color);
+      if (flow) {
+        e.pt.forEach((t, j) => {
+          t = (t + 0.0055) % 1; e.pt[j] = t;
+          const u = 1 - t;
+          const px = u * u * e.s.sx + 2 * u * t * c.cx + t * t * e.t.sx;
+          const py = u * u * e.s.sy + 2 * u * t * c.cy + t * t * e.t.sy;
+          ctx.fillStyle = color; ctx.beginPath(); ctx.arc(px, py, 2.6, 0, TAU); ctx.fill();
+        });
+      }
+    }
+  }
+  ctx.globalAlpha = 1; ctx.lineCap = 'butt';
+}
+
+function drawNode(n, dim) {
+  const x = n.sx, y = n.sy, r = n.sr, col = P.dom[n.d];
+  ctx.globalAlpha = dim ? 0.17 : 1;
+  if (n.fan) {
+    ctx.strokeStyle = col; ctx.lineWidth = 1.6; ctx.lineCap = 'round'; ctx.beginPath();
+    for (let a = 0; a < 8; a++) {
+      const ang = a * Math.PI / 4 + 0.2;
+      ctx.moveTo(x + Math.cos(ang) * (r + 4), y + Math.sin(ang) * (r + 4));
+      ctx.lineTo(x + Math.cos(ang) * (r + 9), y + Math.sin(ang) * (r + 9));
+    }
+    ctx.stroke(); ctx.lineCap = 'butt';
+  }
+  ctx.fillStyle = col; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
+  ctx.lineWidth = 2; ctx.strokeStyle = P.plate; ctx.stroke();
+  if (n.merge) { ctx.strokeStyle = col; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(x, y, r + 4.5, 0, TAU); ctx.stroke(); }
+  if (n === st.sel || n === st.hover) {
+    ctx.strokeStyle = P.ink; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.arc(x, y, r + (n.merge ? 9 : 6), 0, TAU); ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+}
+
+function drawLabels(f) {
+  const placed = nodes.map(n => ({ x: n.sx - n.sr - 2, y: n.sy - n.sr - 2, w: n.sr * 2 + 4, h: n.sr * 2 + 4, o: n.id }));
+  const free = (r, owner) => {
+    if (r.x < 2 || r.y < 2 || r.x + r.w > W - 2 || r.y + r.h > H - 2) return false;
+    for (const q of placed) {
+      if (q.o === owner) continue;
+      if (r.x < q.x + q.w && r.x + r.w > q.x && r.y < q.y + q.h && r.y + r.h > q.y) return false;
+    }
+    return true;
+  };
+  const cand = [];
+  nodes.forEach(n => {
+    if (!st.domOn[n.d]) return;
+    let pri;
+    if (n === st.sel) pri = 0;
+    else if (st.route && routeNodeSet.has(n.id)) pri = 1;
+    else if (st.route) return;
+    else if (f) { if (!f.nb.has(n.id)) return; pri = 2; }
+    else if (st.q) { if (!n.match) return; pri = 2; }
+    else pri = 3 + 1 / (1 + n.deg);
+    cand.push({ n, pri });
+  });
+  cand.sort((a, b) => a.pri - b.pri);
+  ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+  for (const { n, pri } of cand) {
+    const strong = pri <= 2;
+    ctx.font = `${strong ? 600 : 500} 12.5px "Hanken Grotesk", system-ui, sans-serif`;
+    const w = ctx.measureText(n.name).width + 2, h = 16, gap = n.sr + (n.merge ? 9 : 5);
+    const opts = [
+      { x: n.sx + gap, y: n.sy - h / 2, a: 'left' },
+      { x: n.sx - gap - w, y: n.sy - h / 2, a: 'left' },
+      { x: n.sx - w / 2, y: n.sy - gap - h - 2, a: 'left' },
+      { x: n.sx - w / 2, y: n.sy + gap + 2, a: 'left' }
+    ];
+    let pick = null;
+    for (const o of opts) { if (free({ x: o.x, y: o.y, w, h }, n.id)) { pick = o; break; } }
+    if (!pick && strong) pick = opts[0];
+    if (!pick) continue;
+    placed.push({ x: pick.x, y: pick.y, w, h, o: n.id });
+    ctx.textAlign = 'left';
+    ctx.lineWidth = 4; ctx.strokeStyle = P.plate; ctx.strokeText(n.name, pick.x, pick.y + h / 2 + 0.5);
+    ctx.fillStyle = P.ink; ctx.fillText(n.name, pick.x, pick.y + h / 2 + 0.5);
+  }
+}
+
+function drawBadges() {
+  if (!st.route) return;
+  const order = [st.route.from, ...st.route.steps.map(s => s.to)];
+  ctx.font = '600 10.5px "IBM Plex Mono", monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  order.forEach((n, i) => {
+    const x = n.sx + n.sr * 0.8 + 3, y = n.sy - n.sr * 0.8 - 3;
+    ctx.fillStyle = P.ink; ctx.beginPath(); ctx.arc(x, y, 8.5, 0, TAU); ctx.fill();
+    ctx.fillStyle = P.plate; ctx.fillText(String(i + 1), x, y + 0.5);
+  });
+}
+
+function draw() {
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = P.plate; ctx.fillRect(0, 0, W, H);
+  const k = cam.k, sk = Math.pow(k, 0.6);
+  nodes.forEach(n => { n.sx = (n.x - cam.x) * k + W / 2; n.sy = (n.y - cam.y) * k + H / 2; n.sr = n.r * sk; });
+  const f = focusInfo();
+  drawBackdrop(f);
+  drawEdges(f);
+  const dims = [], lit = [];
+  nodes.forEach(n => (isDim(n, f) ? dims : lit).push(n));
+  dims.forEach(n => drawNode(n, true));
+  lit.forEach(n => drawNode(n, false));
+  drawLabels(f);
+  drawBadges();
+}
+
+let lastFlow = false;
+function frame() {
+  let moving = false;
+  for (const p of ['x', 'y', 'k']) {
+    const d = tgt[p] - cam[p];
+    if (Math.abs(d) > (p === 'k' ? 0.0005 : 0.05)) { cam[p] += d * 0.18; moving = true; } else cam[p] = tgt[p];
+  }
+  let sim = false;
+  if (alpha > 0.01) { tick(); alpha *= 0.985; sim = true; }
+  const flowing = !reduceMotion && !!(st.route || st.hover || st.sel);
+  if (moving || sim || flowing || needDraw || lastFlow !== flowing) { draw(); needDraw = false; }
+  lastFlow = flowing;
+  requestAnimationFrame(frame);
+}
+const wake = a => { alpha = Math.max(alpha, a); };
+
+// ---------------------------------------------------------------- panel content
+function showTab(name) {
+  ['browse', 'inspect', 'route'].forEach(t => {
+    $('#tab-' + t).setAttribute('aria-selected', String(t === name));
+    $('#pane-' + t).hidden = t !== name;
+  });
+  if (name === 'route' && !st.route && !routeInit) { routeInit = true; runRoute(); }
+  const panel = $('#panel');
+  if (panel.classList.contains('collapsed')) { panel.classList.remove('collapsed'); $('#collapse').textContent = 'Hide'; $('#collapse').setAttribute('aria-expanded', 'true'); }
+}
+let routeInit = false;
+
+function role(n) {
+  if (n.merge && n.fan) return 'Merges and branches';
+  if (n.merge) return 'Convergence hub';
+  if (n.fan) return 'Divergence hub';
+  if (!n.inE.length) return 'Root';
+  if (!n.outE.length) return 'Endpoint';
+  return 'Bridge';
+}
+function groupRows(list, labelKey, otherKey) {
+  let html = '';
+  ['o', 'm', 's'].forEach(k => {
+    const es = list.filter(e => e.k === k);
+    if (!es.length) return;
+    html += `<h4>${KIND[k][labelKey]}</h4>` + es.map(e => {
+      const o = e[otherKey];
+      return `<button class="row" type="button" data-go="${o.id}"><span class="r1">${dotHtml(o.d)}<b>${esc(o.name)}</b>${kg(k)}</span><span class="r2">${esc(e.why)}</span></button>`;
+    }).join('');
+  });
+  return html || '<p class="small">None. This field sits at the edge of the map.</p>';
+}
+function showInspector(n) {
+  $('#pane-inspect').innerHTML = `
+    <p class="eyebrow">${dotHtml(n.d)}${DOM[n.d].label} · ${esc(n.when)}</p>
+    <h2>${esc(n.name)}</h2>
+    <p>${esc(n.sum)}</p>
+    <div class="stats">
+      <div><b>${n.inE.length}</b><span>draws on</span></div>
+      <div><b>${n.outE.length}</b><span>feeds into</span></div>
+      <div><b style="font-size:.9rem">${role(n)}</b><span>role on the map</span></div>
+    </div>
+    <div class="acts">
+      <button type="button" data-from="${n.id}">Route from here</button>
+      <button type="button" data-to="${n.id}">Route to here</button>
+    </div>
+    <h3>Draws on (${n.inE.length})</h3>${groupRows(n.inE, 'inv', 's')}
+    <h3>Feeds into (${n.outE.length})</h3>${groupRows(n.outE, 'out', 't')}`;
+  $('#pane-inspect').scrollTop = 0;
+}
+
+function select(id, opts = {}) {
+  const n = byId[id];
+  if (!n) return;
+  st.sel = n; st.route = null; routeNodeSet = new Set(); routeEdgeSet = new Set();
+  showInspector(n);
+  showTab('inspect');
+  if (opts.center) { tgt.x = n.x; tgt.y = n.y; tgt.k = Math.max(tgt.k, 0.85); }
+  needDraw = true;
+}
+function clearAll() {
+  st.sel = null; st.route = null; routeNodeSet = new Set(); routeEdgeSet = new Set();
+  needDraw = true;
+}
+
+function buildBrowse() {
+  const top = (key, n) => nodes.slice().sort((a, b) => b[key].length - a[key].length || a.name.localeCompare(b.name)).slice(0, n);
+  const rank = (list, key) => `<ul class="rank">${list.map(n => `<li><button type="button" data-go="${n.id}">${dotHtml(n.d)}${esc(n.name)}<span class="n">${n[key].length}</span></button></li>`).join('')}</ul>`;
+  const groups = DOMS.map(d => `<div class="fieldgroup" data-dg="${d}"><div class="lab">${dotHtml(d)}${DOM[d].label}</div><div class="fields">${nodes.filter(n => n.d === d).map(n => `<button type="button" data-go="${n.id}" data-name="${esc(n.name.toLowerCase())}">${esc(n.name)}</button>`).join('')}</div></div>`).join('');
+  $('#pane-browse').innerHTML = `
+    <p class="lede">Fields <b>diverge</b> when a method outgrows its parent, and <b>converge</b> when a problem needs several of them at once. Select a field to see both directions.</p>
+    <p class="small">Solid lines mark an origin: the target branched out of the source. Dashed lines mean the source lends methods. Dotted lines mean the source supplies the physical or biological ground.</p>
+    <h3>Biggest merges</h3>${rank(top('inE', 5), 'inE')}
+    <h3>Widest branches</h3>${rank(top('outE', 5), 'outE')}
+    <h3>All ${nodes.length} fields</h3>${groups}`;
+}
+
+function buildFilters() {
+  const el = $('#filters');
+  el.innerHTML = DOMS.map(d => `<button class="chip" type="button" aria-pressed="true" data-dom="${d}">${dotHtml(d)}${DOM[d].label}</button>`).join('') +
+    '<span class="sep"></span>' +
+    ['o', 'm', 's'].map(k => `<button class="chip" type="button" aria-pressed="true" data-kind="${k}" title="${esc(KIND[k].name)}">${kg(k)}${KIND[k].short}</button>`).join('');
+  el.addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    const on = b.getAttribute('aria-pressed') !== 'true';
+    b.setAttribute('aria-pressed', String(on));
+    if (b.dataset.dom) st.domOn[b.dataset.dom] = on;
+    if (b.dataset.kind) st.kindOn[b.dataset.kind] = on;
+    needDraw = true;
+  });
+}
+
+// ---------------------------------------------------------------- route
+const EXAMPLES = [['philosophy', 'ai'], ['physics', 'art'], ['math', 'medicine'], ['earth_science', 'law'], ['chemistry', 'economics']];
+function buildRouteUi() {
+  const opts = nodes.slice().sort((a, b) => a.name.localeCompare(b.name)).map(n => `<option value="${n.id}">${esc(n.name)}</option>`).join('');
+  $('#rf').innerHTML = opts; $('#rt').innerHTML = opts;
+  $('#rf').value = 'philosophy'; $('#rt').value = 'ai';
+  $('#exs').innerHTML = EXAMPLES.map(([a, b], i) => `<button type="button" data-ex="${i}">${esc(byId[a].name)} → ${esc(byId[b].name)}</button>`).join('');
+  $('#rf').addEventListener('change', runRoute);
+  $('#rt').addEventListener('change', runRoute);
+  $('#rswap').addEventListener('click', () => { const a = $('#rf').value; $('#rf').value = $('#rt').value; $('#rt').value = a; runRoute(); });
+}
+function runRoute() {
+  const a = byId[$('#rf').value], b = byId[$('#rt').value];
+  const out = $('#rout');
+  const r = findRoute(a, b);
+  st.sel = null;
+  if (a === b) { st.route = null; routeNodeSet = new Set(); routeEdgeSet = new Set(); out.innerHTML = '<p class="summary">Pick two different fields.</p>'; needDraw = true; return; }
+  if (!r) { st.route = null; routeNodeSet = new Set(); routeEdgeSet = new Set(); out.innerHTML = '<p class="summary">No chain of links connects these two fields.</p>'; needDraw = true; return; }
+  st.route = { from: a, steps: r.steps, directed: r.directed };
+  routeNodeSet = new Set([a.id, ...r.steps.map(s => s.to.id)]);
+  routeEdgeSet = new Set(r.steps.map(s => s.e.i));
+  const items = [`<li><span class="num">1</span><button class="node" type="button" data-go="${a.id}">${dotHtml(a.d)}${esc(a.name)}</button></li>`];
+  r.steps.forEach((s, i) => {
+    items.push(`<li><span class="num">${i + 2}</span><button class="node" type="button" data-go="${s.to.id}">${dotHtml(s.to.d)}${esc(s.to.name)}</button><span class="why">${kg(s.e.k)}${s.rev ? `<b>${esc(s.to.name)}</b> feeds <b>${esc(s.from.name)}</b>: ` : ''}${esc(s.e.why)}</span></li>`);
+  });
+  const n = r.steps.length;
+  out.innerHTML = `<p class="summary">${n} ${n === 1 ? 'link' : 'links'} apart${r.directed ? ', following the flow of ideas.' : '. No path follows the arrows all the way, so this route runs against the flow in places.'}</p><ol class="steps">${items.join('')}</ol>`;
+  needDraw = true;
+}
+function setRoute(from, to) {
+  if (from) $('#rf').value = from;
+  if (to) $('#rt').value = to;
+  showTab('route');
+  runRoute();
+}
+
+// ---------------------------------------------------------------- input
+const pts = new Map();
+let down = null, dragN = null, pan = null, pinchD = 0;
+const rel = e => { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+function nodeAt(x, y) {
+  let best = null, bd = 1e9;
+  for (const n of nodes) {
+    if (!st.domOn[n.d]) continue;
+    const d = Math.hypot(n.sx - x, n.sy - y), lim = Math.max(n.sr + 6, 14);
+    if (d < lim && d < bd) { best = n; bd = d; }
+  }
+  return best;
+}
+function hideHint() { $('#hint').style.display = 'none'; }
+
+cv.addEventListener('pointerdown', e => {
+  cv.setPointerCapture(e.pointerId);
+  const p = rel(e);
+  pts.set(e.pointerId, p);
+  hideHint();
+  if (pts.size === 2) {
+    const [a, b] = [...pts.values()];
+    pinchD = Math.hypot(a.x - b.x, a.y - b.y);
+    down = null; dragN = null; pan = null;
+    return;
+  }
+  const hit = nodeAt(p.x, p.y);
+  down = { x: p.x, y: p.y, hit, moved: false };
+  if (hit) dragN = hit; else pan = { cx: cam.x, cy: cam.y, sx: p.x, sy: p.y };
+});
+cv.addEventListener('pointermove', e => {
+  const p = rel(e);
+  if (pts.has(e.pointerId)) pts.set(e.pointerId, p);
+  if (pts.size === 2) {
+    const [a, b] = [...pts.values()];
+    const d = Math.hypot(a.x - b.x, a.y - b.y);
+    if (pinchD) zoomAt((a.x + b.x) / 2, (a.y + b.y) / 2, d / pinchD);
+    pinchD = d;
+    return;
+  }
+  if (down) {
+    if (Math.hypot(p.x - down.x, p.y - down.y) > 5) down.moved = true;
+    if (down.moved && dragN) {
+      dragN.fx = (p.x - W / 2) / cam.k + cam.x; dragN.fy = (p.y - H / 2) / cam.k + cam.y;
+      wake(0.35);
+    } else if (down.moved && pan) {
+      cam.x = tgt.x = pan.cx - (p.x - pan.sx) / cam.k;
+      cam.y = tgt.y = pan.cy - (p.y - pan.sy) / cam.k;
+      needDraw = true;
+    }
+    return;
+  }
+  if (e.pointerType === 'mouse') {
+    const h = nodeAt(p.x, p.y);
+    if (h !== st.hover) { st.hover = h; needDraw = true; }
+    cv.style.cursor = h ? 'pointer' : 'grab';
+  }
+});
+function endPointer(e) {
+  pts.delete(e.pointerId);
+  if (pts.size < 2) pinchD = 0;
+  if (down && !down.moved) {
+    if (down.hit) select(down.hit.id); else if (st.sel || st.route) { clearAll(); }
+  }
+  if (dragN) { dragN.fx = null; dragN.fy = null; wake(0.3); }
+  down = null; dragN = null; pan = null;
+}
+cv.addEventListener('pointerup', endPointer);
+cv.addEventListener('pointercancel', endPointer);
+cv.addEventListener('pointerleave', () => { if (st.hover) { st.hover = null; needDraw = true; } });
+cv.addEventListener('wheel', e => {
+  e.preventDefault();
+  const p = rel(e);
+  zoomAt(p.x, p.y, Math.exp(-e.deltaY * 0.0015));
+  hideHint();
+}, { passive: false });
+cv.addEventListener('keydown', e => {
+  const order = nodes.slice().sort((a, b) => laneOf(a.d) - laneOf(b.d) || a.i - b.i);
+  const cur = st.sel ? order.indexOf(st.sel) : -1;
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); select(order[(cur + 1) % order.length].id, { center: true }); cv.focus(); }
+  else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); select(order[(cur - 1 + order.length) % order.length].id, { center: true }); cv.focus(); }
+  else if (e.key === 'Escape') clearAll();
+  else if (e.key === '+' || e.key === '=') zoomAt(W / 2, H / 2, 1.2);
+  else if (e.key === '-') zoomAt(W / 2, H / 2, 1 / 1.2);
+});
+
+$('#panel').addEventListener('click', e => {
+  const t = e.target.closest('button');
+  if (!t) return;
+  if (t.dataset.go) select(t.dataset.go, { center: true });
+  else if (t.dataset.from) setRoute(t.dataset.from, null);
+  else if (t.dataset.to) setRoute(null, t.dataset.to);
+  else if (t.dataset.ex) { const [a, b] = EXAMPLES[+t.dataset.ex]; setRoute(a, b); }
+});
+['browse', 'inspect', 'route'].forEach(t => $('#tab-' + t).addEventListener('click', () => showTab(t)));
+$('#collapse').addEventListener('click', () => {
+  const p = $('#panel'), c = p.classList.toggle('collapsed');
+  $('#collapse').textContent = c ? 'Show' : 'Hide';
+  $('#collapse').setAttribute('aria-expanded', String(!c));
+});
+
+function setMode(m) {
+  mode = m;
+  $('#lay-web').setAttribute('aria-pressed', String(m === 'web'));
+  $('#lay-time').setAttribute('aria-pressed', String(m === 'time'));
+  $('#modenote').textContent = m === 'time' ? 'time axis is compressed before 1800' : '';
+  nodes.forEach(n => { n.fx = n.fy = null; });
+  wake(1);
+  fit(false);
+  if (m === 'web') setTimeout(() => { if (mode === 'web') fit(false); }, 900);
+}
+$('#lay-web').addEventListener('click', () => setMode('web'));
+$('#lay-time').addEventListener('click', () => setMode('time'));
+$('#fit').addEventListener('click', () => fit(false));
+$('#zin').addEventListener('click', () => { tgt.k = Math.min(3, tgt.k * 1.3); needDraw = true; });
+$('#zout').addEventListener('click', () => { tgt.k = Math.max(0.2, tgt.k / 1.3); needDraw = true; });
+
+const qEl = $('#q');
+qEl.addEventListener('input', () => {
+  st.q = qEl.value.trim().toLowerCase();
+  nodes.forEach(n => { n.match = !st.q || n.name.toLowerCase().includes(st.q) || n.id.includes(st.q); });
+  document.querySelectorAll('#pane-browse .fields button').forEach(b => { b.hidden = !!st.q && !b.dataset.name.includes(st.q); });
+  needDraw = true;
+});
+qEl.addEventListener('keydown', e => {
+  if (e.key === 'Enter') { const m = nodes.find(n => n.match && st.q); if (m) select(m.id, { center: true }); }
+  if (e.key === 'Escape') { qEl.value = ''; qEl.dispatchEvent(new Event('input')); qEl.blur(); }
+});
+document.addEventListener('keydown', e => {
+  if (e.key === '/' && document.activeElement !== qEl && !/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName)) { e.preventDefault(); qEl.focus(); }
+});
+
+// ---------------------------------------------------------------- boot
+buildFilters();
+buildBrowse();
+buildRouteUi();
+readTheme();
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', readTheme);
+new MutationObserver(readTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class', 'style'] });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { needDraw = true; });
+
+for (let i = 0; i < 320; i++) tick();
+alpha = 0.05;
+
+new ResizeObserver(() => {
+  const r = cv.parentElement.getBoundingClientRect();
+  W = Math.max(200, Math.floor(r.width)); H = Math.max(200, Math.floor(r.height));
+  dpr = Math.min(window.devicePixelRatio || 1, 2);
+  cv.width = Math.floor(W * dpr); cv.height = Math.floor(H * dpr);
+  if (!inited) { inited = true; fit(true); } else { needDraw = true; }
+}).observe(cv.parentElement);
+
+requestAnimationFrame(frame);
+})();
+</script>
+
+</body></html>
