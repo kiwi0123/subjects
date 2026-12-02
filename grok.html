@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="theme-color" content="#07090f" />
+<title>Subjects — Network of Knowledge</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+:root {
+  --bg: #07090f;
+  --panel: rgba(12, 16, 26, 0.88);
+  --panel-solid: #0c101a;
+  --border: rgba(148, 163, 184, 0.12);
+  --border-strong: rgba(148, 163, 184, 0.22);
+  --text: #e2e8f0;
+  --muted: #94a3b8;
+  --faint: #64748b;
+  --accent: #22d3ee;
+  --accent-dim: rgba(34, 211, 238, 0.15);
+  --radius: 14px;
+  --font: 'Inter', system-ui, -apple-system, sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  width: 100%; height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Domains */
+.domain-abstract { --c: #a78bfa; }
+.domain-physical { --c: #38bdf8; }
+.domain-life     { --c: #34d399; }
+.domain-tech     { --c: #fbbf24; }
+.domain-social   { --c: #fb7185; }
+.domain-creative { --c: #f472b6; }
+.domain-earth    { --c: #a3e635; }
+
+/* Layout */
+.app {
+  position: relative;
+  width: 100%; height: 100%;
+  display: grid;
+  grid-template-rows: auto 1fr;
+}
+
+header {
+  z-index: 20;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  padding: 12px 16px;
+  background: var(--panel);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-bottom: 1px solid var(--border);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.logo {
+  width: 36px; height: 36px;
+  border-radius: 11px;
+  background: linear-gradient(135deg, #22d3ee, #a78bfa);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.logo svg { width: 18px; height: 18px; color: #07090f; }
+.brand h1 {
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+.brand p {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 1px;
+}
+
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.search-wrap {
+  position: relative;
+}
+.search-wrap input {
+  width: 200px;
+  height: 34px;
+  padding: 0 32px 0 34px;
+  background: rgba(15, 23, 42, 0.7);
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  color: var(--text);
+  font-size: 13px;
+  outline: none;
+  transition: border-color 0.15s;
+}
+.search-wrap input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-dim);
+}
+.search-wrap input::placeholder { color: var(--faint); }
+.search-icon {
+  position: absolute;
+  left: 11px; top: 50%;
+  transform: translateY(-50%);
+  color: var(--faint);
+  pointer-events: none;
+}
+.clear-btn {
+  position: absolute;
+  right: 8px; top: 50%;
+  transform: translateY(-50%);
+  width: 20px; height: 20px;
+  border: 0;
+  background: transparent;
+  color: var(--faint);
+  font-size: 14px;
+  cursor: pointer;
+  display: none;
+  border-radius: 4px;
+}
+.clear-btn:hover { color: var(--text); background: rgba(255,255,255,0.06); }
+
+.seg {
+  display: inline-flex;
+  background: rgba(15, 23, 42, 0.7);
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  padding: 2px;
+}
+.seg button {
+  height: 28px;
+  padding: 0 12px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.seg button[aria-pressed="true"] {
+  background: var(--accent-dim);
+  color: var(--accent);
+}
+.seg button:hover:not([aria-pressed="true"]) {
+  color: var(--text);
+}
+
+.btn {
+  height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.7);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.btn:hover, .btn.active {
+  border-color: rgba(34, 211, 238, 0.4);
+  color: var(--accent);
+  background: var(--accent-dim);
+}
+
+/* Main stage */
+.stage {
+  position: relative;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1fr 320px;
+}
+
+canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+}
+canvas:active { cursor: grabbing; }
+
+/* Overlay controls */
+.overlay-controls {
+  position: absolute;
+  z-index: 10;
+  pointer-events: none;
+}
+.overlay-controls > * { pointer-events: auto; }
+
+.zoom-bar {
+  bottom: 16px;
+  right: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.zoom-bar button {
+  width: 36px; height: 36px;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: var(--panel);
+  backdrop-filter: blur(12px);
+  color: var(--text);
+  font-size: 18px;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: all 0.15s;
+}
+.zoom-bar button:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.filters-bar {
+  bottom: 16px;
+  left: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-width: calc(100% - 80px);
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--panel);
+  backdrop-filter: blur(12px);
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--muted);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.chip[aria-pressed="true"] {
+  border-color: color-mix(in srgb, var(--c) 50%, transparent);
+  background: color-mix(in srgb, var(--c) 12%, transparent);
+  color: var(--c);
+}
+.chip .dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--c);
+}
+.chip[aria-pressed="false"] { opacity: 0.45; }
+
+.hint {
+  top: 14px;
+  left: 16px;
+  font: 400 11px var(--mono);
+  color: var(--faint);
+  pointer-events: none;
+}
+
+.status {
+  top: 14px;
+  right: 16px;
+  display: flex;
+  gap: 8px;
+  pointer-events: none;
+}
+.status-chip {
+  padding: 5px 9px;
+  border-radius: 8px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  font: 500 10px var(--mono);
+  color: var(--muted);
+  letter-spacing: 0.04em;
+}
+.status-chip b { color: var(--text); font-weight: 600; }
+
+/* Inspector */
+.inspector {
+  border-left: 1px solid var(--border);
+  background: var(--panel-solid);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+.inspector-header {
+  padding: 18px 18px 14px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.eyebrow {
+  font: 500 10px var(--mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--faint);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.eyebrow .dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--c, var(--accent));
+}
+.inspector-title {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin: 8px 0 4px;
+  line-height: 1.2;
+}
+.inspector-sub {
+  font-size: 12.5px;
+  color: var(--muted);
+  line-height: 1.45;
+}
+.inspector-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px 18px 28px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(148,163,184,0.25) transparent;
+}
+.inspector-body::-webkit-scrollbar { width: 5px; }
+.inspector-body::-webkit-scrollbar-thumb {
+  background: rgba(148,163,184,0.25);
+  border-radius: 99px;
+}
+
+.section {
+  margin-bottom: 20px;
+}
+.section-label {
+  font: 500 10px var(--mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--faint);
+  margin-bottom: 8px;
+}
+.summary {
+  font-size: 13px;
+  line-height: 1.65;
+  color: #cbd5e1;
+}
+.stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 12px;
+}
+.stat {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.6);
+  border: 1px solid var(--border);
+}
+.stat b {
+  display: block;
+  font: 600 16px var(--mono);
+  color: var(--text);
+}
+.stat span {
+  font-size: 10px;
+  color: var(--faint);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.conn-list { list-style: none; }
+.conn-item {
+  display: flex;
+  gap: 10px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  transition: background 0.12s;
+  border-radius: 8px;
+  margin: 0 -6px;
+  padding-left: 6px;
+  padding-right: 6px;
+}
+.conn-item:last-child { border-bottom: 0; }
+.conn-item:hover { background: rgba(255,255,255,0.03); }
+.conn-mark {
+  width: 22px; height: 22px;
+  flex-shrink: 0;
+  border-radius: 6px;
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  background: rgba(15, 23, 42, 0.8);
+  color: var(--accent);
+}
+.conn-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+}
+.conn-name:hover { color: var(--accent); }
+.conn-why {
+  font-size: 11.5px;
+  color: var(--muted);
+  line-height: 1.4;
+  margin-top: 2px;
+}
+.conn-type {
+  font: 500 9px var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--faint);
+  margin-top: 3px;
+}
+
+.pill-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+.pill {
+  font: 500 10px var(--mono);
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  color: var(--muted);
+  background: rgba(15, 23, 42, 0.5);
+}
+
+.overview-card {
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.55);
+  border: 1px solid var(--border);
+  margin-bottom: 10px;
+}
+.overview-card strong {
+  font-size: 12.5px;
+  color: var(--text);
+  display: block;
+  margin-bottom: 4px;
+}
+.overview-card p {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.quick-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.quick-btn {
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.12s;
+}
+.quick-btn:hover {
+  border-color: color-mix(in srgb, var(--c) 40%, transparent);
+  background: color-mix(in srgb, var(--c) 10%, transparent);
+}
+
+/* Mobile */
+.mobile-toggle {
+  display: none;
+  position: absolute;
+  z-index: 15;
+  top: 12px;
+  right: 12px;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  background: var(--panel);
+  backdrop-filter: blur(12px);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+@media (max-width: 900px) {
+  .stage { grid-template-columns: 1fr; }
+  .inspector {
+    position: absolute;
+    z-index: 25;
+    top: 0; right: 0; bottom: 0;
+    width: min(340px, 92vw);
+    transform: translateX(105%);
+    transition: transform 0.28s ease;
+    box-shadow: -12px 0 40px rgba(0,0,0,0.4);
+  }
+  .inspector.open { transform: translateX(0); }
+  .mobile-toggle { display: block; }
+  .brand p { display: none; }
+  .search-wrap input { width: 150px; }
+  .hint { display: none; }
+  .filters-bar { max-width: calc(100% - 60px); }
+}
+
+@media (max-width: 520px) {
+  header { padding: 10px 12px; gap: 8px; }
+  .tools { width: 100%; margin-left: 0; }
+  .search-wrap { flex: 1; }
+  .search-wrap input { width: 100%; }
+  .brand h1 { font-size: 14px; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <div class="logo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <circle cx="12" cy="5" r="2.2"/>
+          <circle cx="5" cy="19" r="2.2"/>
+          <circle cx="19" cy="19" r="2.2"/>
+          <path d="M10.4 6.8L6.6 16.6M13.6 6.8l3.8 9.8M7.4 19h9.2" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div>
+        <h1>Subjects</h1>
+        <p>How knowledge diverges and converges</p>
+      </div>
+    </div>
+    <div class="tools">
+      <div class="search-wrap">
+        <svg class="search-icon" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3" stroke-linecap="round"/></svg>
+        <input id="search" type="search" placeholder="Find a subject…" autocomplete="off" aria-label="Search subjects" />
+        <button class="clear-btn" id="clearSearch" aria-label="Clear search">×</button>
+      </div>
+      <div class="seg" role="group" aria-label="Layout">
+        <button id="layWeb" aria-pressed="true">Web</button>
+        <button id="layHier" aria-pressed="false">Hierarchy</button>
+      </div>
+      <button class="btn" id="btnLadder" title="Highlight Math → Physics → Chemistry → Biology">
+        <span style="width:7px;height:7px;border-radius:50%;background:#34d399;display:inline-block"></span>
+        Core
+      </button>
+      <button class="btn" id="btnFit">Fit</button>
+    </div>
+  </header>
+
+  <div class="stage">
+    <div style="position:relative;min-width:0;min-height:0">
+      <canvas id="canvas" tabindex="0" role="img" aria-label="Interactive network of academic subjects"></canvas>
+      <div class="hint overlay-controls">drag · scroll to zoom · click to inspect</div>
+      <div class="status overlay-controls">
+        <div class="status-chip"><b id="nodeCount">0</b> subjects</div>
+        <div class="status-chip"><b id="edgeCount">0</b> links</div>
+      </div>
+      <div class="filters-bar overlay-controls" id="filters" role="group" aria-label="Filter by domain"></div>
+      <div class="zoom-bar overlay-controls">
+        <button id="zin" aria-label="Zoom in">+</button>
+        <button id="zout" aria-label="Zoom out">−</button>
+      </div>
+      <button class="mobile-toggle" id="mobileToggle">Details</button>
+    </div>
+
+    <aside class="inspector" id="inspector">
+      <div class="inspector-header">
+        <div class="eyebrow" id="inspEyebrow"><span class="dot"></span> Overview</div>
+        <h2 class="inspector-title" id="inspTitle">Knowledge as a network</h2>
+        <p class="inspector-sub" id="inspSub">Subjects branch outward (divergence) and fuse into new fields (convergence). Click any node to explore.</p>
+      </div>
+      <div class="inspector-body" id="inspBody"></div>
+    </aside>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   SUBJECTS — Network of Knowledge
+   A better, self-contained version of the divergence/convergence idea.
+   ============================================================ */
+
+const DOMAINS = {
+  abstract: { id: 'abstract', label: 'Abstract & Logic',  color: '#a78bfa' },
+  physical: { id: 'physical', label: 'Physical Sciences', color: '#38bdf8' },
+  earth:    { id: 'earth',    label: 'Earth & Space',     color: '#a3e635' },
+  life:     { id: 'life',     label: 'Life & Mind',       color: '#34d399' },
+  tech:     { id: 'tech',     label: 'Computation & Tech',color: '#fbbf24' },
+  social:   { id: 'social',   label: 'Human & Social',    color: '#fb7185' },
+  creative: { id: 'creative', label: 'Arts & Expression', color: '#f472b6' }
+};
+
+// tier 0 = most foundational, higher = more applied / emergent
+const NODES = [
+  // Abstract
+  { id: 'philosophy',   label: 'Philosophy',        domain: 'abstract', tier: 0, ladder: false,
+    summary: 'Root inquiry into existence, knowledge, reason, ethics and aesthetics. Historically the source from which many formal and social disciplines diverged.' },
+  { id: 'logic',        label: 'Logic',             domain: 'abstract', tier: 1, ladder: false,
+    summary: 'Formal study of valid inference and proof. Bridges philosophical reasoning with mathematical structure and digital computation.' },
+  { id: 'math',         label: 'Mathematics',       domain: 'abstract', tier: 1, ladder: true,
+    summary: 'Language of pattern, quantity, structure and space. Provides the quantitative backbone for physical, computational and economic sciences.' },
+  { id: 'statistics',   label: 'Statistics',        domain: 'abstract', tier: 2, ladder: false,
+    summary: 'Science of collecting, analysing and interpreting data under uncertainty. Essential for evidence-based claims across all empirical fields.' },
+  { id: 'probability',  label: 'Probability',       domain: 'abstract', tier: 2, ladder: false,
+    summary: 'Mathematical theory of randomness and uncertainty. Foundation for statistics, information theory, statistical physics and machine learning.' },
+  { id: 'linguistics',  label: 'Linguistics',       domain: 'abstract', tier: 2, ladder: false,
+    summary: 'Scientific study of language structure, meaning, acquisition and change. Links cognition, culture and formal systems.' },
+
+  // Physical
+  { id: 'physics',      label: 'Physics',           domain: 'physical', tier: 1, ladder: true,
+    summary: 'Study of matter, energy, motion, forces and spacetime. Seeks compact principles that explain phenomena across scales.' },
+  { id: 'chemistry',    label: 'Chemistry',         domain: 'physical', tier: 2, ladder: true,
+    summary: 'Study of substances, their structure, properties and transformations — especially how atoms and molecules interact.' },
+  { id: 'thermodynamics', label: 'Thermodynamics',  domain: 'physical', tier: 2, ladder: false,
+    summary: 'Laws governing heat, work, energy and entropy. Connects microscopic behaviour to macroscopic physical systems.' },
+  { id: 'quantum',      label: 'Quantum Mechanics', domain: 'physical', tier: 2, ladder: false,
+    summary: 'Framework for matter and energy at atomic and subatomic scales. Central to modern chemistry, materials and electronics.' },
+  { id: 'materials',    label: 'Materials Science', domain: 'physical', tier: 3, ladder: false,
+    summary: 'Interdisciplinary field linking physics, chemistry and engineering to design materials with desired properties.' },
+
+  // Earth & Space
+  { id: 'astronomy',    label: 'Astronomy',         domain: 'earth',    tier: 2, ladder: false,
+    summary: 'Observation and interpretation of celestial objects and phenomena. Relies heavily on physics and increasingly on computation.' },
+  { id: 'astrophysics', label: 'Astrophysics',      domain: 'earth',    tier: 3, ladder: false,
+    summary: 'Application of physical laws to stars, galaxies and the universe. Converges physics, chemistry and observational astronomy.' },
+  { id: 'geology',      label: 'Geology',           domain: 'earth',    tier: 2, ladder: false,
+    summary: 'Study of Earth’s materials, structure and history. Draws on chemistry, physics and deep-time thinking.' },
+  { id: 'climate',      label: 'Climate Science',   domain: 'earth',    tier: 3, ladder: false,
+    summary: 'Interdisciplinary study of Earth’s climate system. Fuses atmospheric physics, oceanography, chemistry and data science.' },
+
+  // Life
+  { id: 'biology',      label: 'Biology',           domain: 'life',     tier: 2, ladder: true,
+    summary: 'Study of living systems — from molecules to ecosystems. Emerges from chemistry applied to self-replicating, evolving matter.' },
+  { id: 'genetics',     label: 'Genetics',          domain: 'life',     tier: 3, ladder: false,
+    summary: 'Study of heredity and variation. Bridges molecular biology, statistics and evolutionary theory.' },
+  { id: 'neuroscience', label: 'Neuroscience',      domain: 'life',     tier: 3, ladder: false,
+    summary: 'Study of the nervous system. Converges biology, chemistry, physics, psychology and computation.' },
+  { id: 'psychology',   label: 'Psychology',        domain: 'life',     tier: 3, ladder: false,
+    summary: 'Scientific study of mind and behaviour. Interfaces with biology, statistics, philosophy and the social sciences.' },
+  { id: 'ecology',      label: 'Ecology',           domain: 'life',     tier: 3, ladder: false,
+    summary: 'Study of interactions among organisms and their environment. Links biology, chemistry, earth science and systems thinking.' },
+  { id: 'medicine',     label: 'Medicine',          domain: 'life',     tier: 4, ladder: false,
+    summary: 'Application of biological and physical knowledge to health, diagnosis and treatment. Heavily interdisciplinary.' },
+
+  // Tech
+  { id: 'cs',           label: 'Computer Science',  domain: 'tech',     tier: 3, ladder: false,
+    summary: 'Study of computation, algorithms and information processing. Emerged from math, logic and the physical possibility of machines.' },
+  { id: 'ai',           label: 'Artificial Intelligence', domain: 'tech', tier: 4, ladder: false,
+    summary: 'Construction of systems that perform tasks requiring intelligence. Draws on math, statistics, neuroscience, linguistics and engineering.' },
+  { id: 'information',  label: 'Information Theory', domain: 'tech',    tier: 2, ladder: false,
+    summary: 'Mathematical theory of communication and information. Founded by Shannon; now central to CS, physics and biology.' },
+  { id: 'engineering',  label: 'Engineering',       domain: 'tech',     tier: 3, ladder: false,
+    summary: 'Design and building of systems that solve practical problems. Applies physics, chemistry, math and increasingly computation.' },
+  { id: 'robotics',     label: 'Robotics',          domain: 'tech',     tier: 4, ladder: false,
+    summary: 'Design of machines that sense, plan and act. Converges mechanical engineering, CS, AI, control theory and materials.' },
+
+  // Social
+  { id: 'economics',    label: 'Economics',         domain: 'social',   tier: 3, ladder: false,
+    summary: 'Study of production, distribution and consumption of goods and services. Heavily mathematical and statistical.' },
+  { id: 'sociology',    label: 'Sociology',         domain: 'social',   tier: 3, ladder: false,
+    summary: 'Study of social behaviour, institutions and structures. Interfaces with psychology, statistics and history.' },
+  { id: 'political',    label: 'Political Science', domain: 'social',   tier: 
